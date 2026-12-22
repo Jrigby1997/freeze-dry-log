@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freeze dry log</title>
+<meta name="claude:search" content="A freeze-drying logbook and rehydration calculator. Weigh each tray before and after drying, using saved empty weights for each tray with or without its lid, then weigh filled mylar bags or jars against their saved weights to get the water to add back per bag, even when a bag takes food from several trays. Includes bag labels, a food water-content guide and packing tips, in a clean blue-and-white kitchen style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#08121d);--ink:light-dark(#0b1d2e,#e6f0f8);--mut:light-dark(#4b6074,#9fb4c7);
+--frost:light-dark(#eaf5fd,#102236);--line:light-dark(#d3e3ef,#20384f);--card:light-dark(#ffffff,#0d1a28);
+--deep:light-dark(#0a5291,#0c3a63);--wat:light-dark(#1279d6,#55b2ff);--watbg:light-dark(#d7ecfc,#12355a);
+--food:light-dark(#d99a4e,#c98b45);--warn:light-dark(#c8202e,#ff6b75);--warnbg:light-dark(#fdecee,#3a1419);
+--okc:light-dark(#0f6b4a,#5fd3a4);--okbg:light-dark(#e6f6ef,#0f2e23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:700;margin-top:22px}
+p{margin:.4em 0}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,4vw);padding-right:max(16px,4vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:600}
+button:hover{border-color:var(--wat)}
+button.pri{background:var(--deep);border-color:var(--deep);color:#fff}
+button.pri:hover{filter:brightness(1.12)}
+button.link{border:0;background:none;padding:0 4px;color:var(--wat)}
+button.danger{color:var(--warn)}
+button.x{width:44px;padding:0;font-size:22px;line-height:1;color:var(--mut)}
+button.x:hover{color:var(--warn);border-color:var(--warn)}
+button.sm{min-height:44px;font-size:14px;padding:0 12px}
+:focus-visible{outline:3px solid var(--wat);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--wat);outline:none;box-shadow:0 0 0 3px var(--watbg)}
+textarea{resize:vertical}
+.f{display:flex;flex-direction:column;gap:4px}
+.f>span:first-child{font-size:13px;font-weight:600;color:var(--mut)}
+.in{position:relative;display:block}
+.in input{padding-right:34px;text-align:right;font-variant-numeric:tabular-nums}
+.in i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--mut);pointer-events:none}
+.hint{color:var(--mut);font-size:15px}
+
+/* header */
+.top{background:var(--deep);color:#fff}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:68px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:#fff;text-decoration:none;margin-right:auto}
+.brand svg{flex:none}
+.top nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top nav button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.top nav button[aria-current=page]{background:#fff;color:#0a5291;border-color:#fff}
+.top select{width:auto;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.top select option{color:#0b1d2e;background:#fff}
+.unit{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+
+main{padding-top:28px;padding-bottom:60px}
+
+/* list */
+.lhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#q{margin-bottom:16px;max-width:460px}
+#blist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.bcard{display:block;text-align:left;padding:18px;height:auto;border-radius:14px;background:var(--card)}
+.bcard strong{display:block;font-size:19px;font-weight:800}
+.bcard .d{color:var(--mut);font-size:14px}
+.bcard .foods{margin:8px 0;font-weight:500}
+.bcard .st{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.bcard .st b{color:var(--wat)}
+.empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center;background:var(--frost);border-radius:20px;padding:clamp(20px,4vw,48px)}
+.empty svg{width:100%;height:auto}
+.empty .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:700px){.empty{grid-template-columns:1fr}}
+
+/* batch */
+.crumbs{margin-bottom:10px}
+.bhead{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px}
+.bhead input#bn{font-size:22px;font-weight:800}
+@media(max-width:560px){.bhead{grid-template-columns:1fr}}
+.btotal{display:flex;gap:10px 28px;flex-wrap:wrap;margin:16px 0 6px;padding:14px 18px;background:var(--frost);border-radius:14px}
+.btotal div{display:flex;flex-direction:column}
+.btotal span{font-size:13px;color:var(--mut);font-weight:600}
+.btotal strong{font-size:20px}
+.btotal .wtr{color:var(--wat)}
+.item{border:1.5px solid var(--line);border-radius:18px;padding:clamp(14px,2.5vw,24px);margin-top:20px;background:var(--card)}
+.ihead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) 44px;gap:10px;align-items:end}
+.ihead .iname{font-size:20px;font-weight:800}
+@media(max-width:560px){.ihead{grid-template-columns:minmax(0,1fr) 44px}.ihead .ftype{grid-column:1/-1;grid-row:2}}
+.trow{display:grid;grid-template-columns:62px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) 44px;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+.tn{font-weight:800;align-self:center;padding-top:18px}
+.out{display:flex;flex-direction:column;gap:4px}
+.out>span{font-size:13px;font-weight:600;color:var(--mut)}
+.out output{min-height:44px;display:flex;flex-direction:column;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.out output small{font-weight:500;color:var(--mut);font-size:13px}
+.out .w{color:var(--wat)}
+.out .err{color:var(--warn);font-size:13px;font-weight:600}
+@media(max-width:820px){
+ .trow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tn x" "tk tk" "tb ta" "ow od"}
+ .tn{grid-area:tn;padding-top:0}.trow .x{grid-area:x;justify-self:end}.tk{grid-area:tk}.tbw{grid-area:tb}.taw{grid-area:ta}.ow{grid-area:ow}.od{grid-area:od}
+}
+.addt{margin-top:12px}
+.tk{display:flex;flex-direction:column;gap:8px}
+.lid{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mut);min-height:36px;cursor:pointer}
+.lid input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--deep)}
+.wide{grid-column:1/-1}
+.first{margin:16px 0 0;padding-left:22px;font-size:16px}.first li{margin:6px 0}.first .link{min-height:0;padding:0;font-size:inherit}
+.echo{display:block;min-height:42px;font-size:14px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.seg.ask{border-color:var(--wat);box-shadow:0 0 0 3px var(--watbg)}.seg:has(input:checked){box-shadow:none}
+.askt{color:var(--wat);font-weight:700}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--deep);color:#fff;font-weight:700;cursor:pointer;margin:4px 0 8px}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:3px solid var(--wat);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:18px 0 4px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.tabs button{border:0;border-radius:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:none;color:var(--mut);font-size:16px;padding:6px 8px}
+.tabs button+button{border-left:1.5px solid var(--line)}
+.tabs button small{font-size:13px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--deep);color:#fff}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shead .link{min-height:36px;padding:0;font-size:15px}
+.tog{background:none;border:0;padding:0;min-height:44px;text-align:left;cursor:pointer;color:var(--ink);font-size:16px;width:auto;display:inline-flex;align-items:center;gap:6px;justify-self:start}
+.brow .tog{margin-bottom:2px}
+.chev{color:var(--wat);font-size:13px}
+.mini{border-bottom:1px solid var(--line)}
+.minib{width:100%;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;min-height:52px;padding:8px 2px;background:none;border:0;border-radius:0;text-align:left;cursor:pointer;color:var(--ink);font-size:15px;font-weight:500;justify-content:flex-start}
+.minib b{font-weight:800;min-width:56px}
+.minib .ms{flex:1;color:var(--mut);font-variant-numeric:tabular-nums}
+.minib .w,.tsr .w{color:var(--wat);font-weight:700}
+.minib .err,.tsr .err{color:var(--warn);font-weight:600;font-style:normal}
+.minib:hover{background:var(--frost)}
+.nextrow{margin:22px 0}.nextrow .big{width:100%;min-height:54px;font-size:18px}
+.tsum{margin-top:16px;padding:16px;border-radius:14px;background:var(--frost)}
+.tsum h3{margin:0}
+.tsg{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:6px 12px;margin-top:8px;font-variant-numeric:tabular-nums}
+.tsg .th{font-size:13px;font-weight:600;color:var(--mut)}
+.tsr{display:contents}
+.tsr>*{padding-top:8px;border-top:1px solid var(--line)}
+.tsr small{display:block;color:var(--mut);font-size:13px;font-weight:500}
+.tsr em{grid-column:1/-1;border-top:0;padding-top:0;font-size:14px}
+.tsr em .link{min-height:0;padding:0;font-size:inherit}
+@media(max-width:600px){.tsg{grid-template-columns:repeat(3,minmax(0,1fr))}.tsg .th:first-child{display:none}.tsr>b{grid-column:1/-1}}
+.sumbtn{cursor:pointer;font-weight:700;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+button.armed{background:var(--warn);border-color:var(--warn);color:#fff;width:auto;padding:0 12px;font-size:15px}
+.chg{display:block;margin-top:6px;color:var(--warn);font-weight:700}
+.btotal small{color:var(--mut);font-size:13px}
+.top{position:sticky;top:0;z-index:5}
+.sh{display:none}
+@media(max-width:600px){.bt,.unit,.ln{display:none}.sh{display:inline}.bar{min-height:58px;gap:8px;flex-wrap:nowrap}.top nav{flex-wrap:nowrap;gap:6px}.top nav button{padding:0 11px;font-size:15px}.brand{margin-right:auto}}
+.seg{display:flex;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{flex:1;display:flex;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{flex:1;display:grid;place-items:center;min-height:44px;font-size:14px;font-weight:700;color:var(--mut);white-space:nowrap}
+.seg label+label span{border-left:1.5px solid var(--line)}
+.seg input:checked+span{background:var(--deep);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--wat);outline-offset:-3px}
+.gsec{margin-top:26px}
+.gsec .hint{max-width:70ch}
+.grow3{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.grow3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.grow3>.f:first-child{grid-column:1/3}.grow3 .x{grid-column:3;grid-row:1}}
+.sum{margin-top:18px;padding:16px;border-radius:14px;background:var(--frost)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.k span{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.k strong{display:block;font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.15}
+.k small{color:var(--mut);font-size:13px}
+.k .wtr{color:var(--wat)}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpis .k:first-child{grid-column:1/-1}}
+.bars{margin-top:14px;display:grid;gap:6px}
+.tbar{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:14px}
+.tbar>span{font-weight:700}
+.tbar small{color:var(--mut);text-align:right}
+.track{display:flex;height:26px;border-radius:7px;overflow:hidden;min-width:40px}
+.track b{display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.track .wat{background:var(--wat);color:#fff}
+.track .dry{background:var(--food);color:#2a1a07}
+.track em{font-style:normal;color:var(--mut);font-size:13px;align-self:center}
+.msg{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:15px}
+.msg.warn{background:var(--warnbg);color:var(--warn);font-weight:600}
+.msg.ok{background:var(--okbg);color:var(--okc)}
+.brow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.4fr) minmax(0,1fr);gap:12px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.bmeta{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(max-width:600px){.bmeta{grid-template-columns:1fr}}
+.bmeta .grow{grid-column:1/-1}
+.bwt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end}
+.bwater{display:flex;flex-direction:column;gap:2px}
+.bwater>span{font-size:13px;font-weight:600;color:var(--mut)}
+.bwater .big{font-size:22px;font-weight:800;color:var(--wat);line-height:1.15}
+.bwater .sub{font-size:14px;color:var(--mut)}
+.bact{display:flex;gap:8px;margin-top:8px}
+@media(max-width:820px){.brow{grid-template-columns:1fr}}
+.pack{margin-top:14px}
+.alloc{display:flex;height:30px;border-radius:8px;overflow:hidden;background:repeating-linear-gradient(45deg,var(--frost) 0 8px,var(--card) 8px 16px);border:1.5px solid var(--line)}
+.alloc b{display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:700;color:#2a1a07;white-space:nowrap;overflow:hidden;border-right:2px solid var(--card)}
+.alloc b:nth-child(odd){background:var(--food)}
+.alloc b:nth-child(even){background:color-mix(in srgb,var(--food) 60%,#fff)}
+.packtxt{margin-top:6px;font-weight:600}
+.packtxt.over{color:var(--warn)}
+.pcalc{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.pcalc .f{width:170px}
+.pcalc output{font-weight:800;color:var(--wat);font-size:18px;padding-bottom:10px}
+.addrow{margin:22px 0}
+.bfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+
+/* guide */
+#guide section{padding:26px 0;border-bottom:1px solid var(--line)}
+#guide .lead{font-size:18px;max-width:68ch}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px;padding:0;list-style:none;counter-reset:s}
+.how li{background:var(--frost);border-radius:14px;padding:16px;counter-increment:s}
+.how li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;font-weight:800;margin-bottom:8px}
+.how b{display:block}
+@media(max-width:800px){.how{grid-template-columns:1fr 1fr}}@media(max-width:520px){.how{grid-template-columns:1fr}}
+.formula{margin-top:16px;padding:14px 16px;border-left:4px solid var(--wat);background:var(--frost);border-radius:0 10px 10px 0}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:end;margin-top:12px}
+@media(max-width:700px){.plan{grid-template-columns:1fr 1fr}.plan .pout{grid-column:1/-1}}
+.pout{background:var(--frost);border-radius:12px;padding:12px 14px;min-height:44px}
+.pout strong{color:var(--wat)}
+.ftab{display:grid;gap:4px;margin-top:14px;columns:2}
+.frow{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:15px}
+.frow .t{height:14px;border-radius:4px;background:var(--watbg);overflow:hidden}
+.frow .t b{display:block;height:100%;background:var(--wat)}
+.frow span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.cols ul{padding-left:20px;margin:8px 0}
+.cols li{margin:4px 0}
+.abs{display:grid;grid-template-columns:auto auto;gap:4px 18px;justify-content:start;margin-top:8px}
+.abs b{font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mut)}
+
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-top:14px;padding-bottom:30px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;align-items:center;gap:12px;font-weight:600;z-index:9;max-width:calc(100vw - 32px)}
+#toast.on{display:flex}
+#toast button{background:transparent;color:var(--bg);border-color:currentColor;min-height:36px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(560px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{height:55vh;font-size:16px;margin:10px 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){button,input,select{transition:border-color .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap bar">
+  <a class="brand" href="#" data-act="home">
+   <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3c5 6.5 8 10.6 8 14.2a8 8 0 0 1-16 0C9 13.6 12 9.5 17 3z" fill="#9fd3ff"/><path d="M4 27h26l-2.5 4h-21z" fill="#fff"/></svg>
+   <span class="bt">Freeze dry log</span>
+  </a>
+  <nav>
+   <button id="nav-home" data-act="home">Batches</button>
+   <button id="nav-gear" data-act="gear"><span class="ln">My equipment</span><span class="sh">Equipment</span></button>
+   <button id="nav-guide" data-act="guide">Guide</button>
+   <label class="unit" for="unit">Scale unit
+    <select id="unit"><option value="g">grams</option><option value="oz">ounces</option><option value="lb">pounds</option></select>
+   </label>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <div id="app"><p class="hint">Loading your batches…</p></div>
+
+ <div id="guide" hidden>
+  <section style="padding-top:0">
+   <h1>Getting the water right</h1>
+   <p class="lead">Your scale already knows how much water each tray lost. Weigh the food in each bag, and the app gives that bag its exact share of the water back.</p>
+   <ol class="how">
+    <li><b>Save your empty trays</b>Once, in My equipment: each tray type with and without its lid. Then just pick the tray and set No lid or Lid on for each weighing.</li>
+    <li><b>Weigh the tray with food</b>Right before it goes into the freeze dryer.</li>
+    <li><b>Weigh it again after</b>As soon as it comes out, before the food picks up moisture from the air.</li>
+    <li><b>Weigh each filled bag</b>Pick the container (saved in My equipment) and weigh it full. The app subtracts the container and tells you the water for that bag.</li>
+   </ol>
+   <div class="formula">
+    <b>The math</b> <span class="small">(example in grams; it works the same in ounces or pounds)</span><br>
+    Water removed = before − after. Dry food = after − empty tray.<br>
+    Water for a bag = food in the bag × (water removed ÷ dry food).<br>
+    <span class="small">Example: a tray loses 1,314 g (46.3 oz) of water and leaves 136 g (4.8 oz) of dry strawberries, so each gram or ounce of dry berries needs about 9.7 of water. A bag holding 50 g (1.8 oz) needs about 483 g (17 oz) of water, a little over 2 cups.</span>
+   </div>
+   <p class="hint" style="margin-top:12px">When one bag takes food from more than one tray, pick <b>Specific trays</b> on that bag and enter how much came from each tray. If the trays all hold the same food and you mixed them together, <b>All trays, mixed</b> uses the food left over after any Specific trays bags.</p>
+  </section>
+
+  <section>
+   <h2>Plan a batch</h2>
+   <p class="hint">Estimate how much water will come out and how much dry food you'll end up with, before you start.</p>
+   <div class="plan">
+    <label class="f"><span>Food</span><select id="pl-food"></select></label>
+    <label class="f"><span>Fresh food weight (no tray)</span><span class="in"><input id="pl-wet" aria-label="Fresh weight" inputmode="decimal" autocomplete="off" placeholder="0"><i class="ul">g</i></span></label>
+    <div class="pout" id="pl-out" aria-live="polite">Pick a food and enter a weight.</div>
+   </div>
+  </section>
+
+  <section>
+   <h2>Typical water content</h2>
+   <p class="hint">How much of each food is water, about, from USDA nutrient data. Your food will vary with ripeness and cooking. The app uses these numbers to flag trays that may not be fully dry.</p>
+   <div class="ftab" id="ftab"></div>
+  </section>
+
+  <section class="cols">
+   <div>
+    <h2>Is it dry?</h2>
+    <ul>
+     <li>Food should feel room temperature and dry all the way through. Break the thickest piece open.</li>
+     <li>Cool spots, chewiness or a soft center mean it needs more dry time.</li>
+     <li>Not sure? Weigh a tray, run extra dry time, and weigh it again. If it got lighter, it wasn't done.</li>
+     <li>Pack quickly once it's out. Dry food pulls moisture from the air within minutes on a humid day.</li>
+    </ul>
+   </div>
+   <div>
+    <h2>Packing</h2>
+    <ul>
+     <li>Use mylar bags or jars with an oxygen absorber, and seal right away.</li>
+     <li>Leave room in the bag to seal and to reopen and reseal.</li>
+     <li>Label every bag with the food, date and water to add. The app writes labels for you.</li>
+     <li>Store cool, dark and dry, and keep bags away from mice.</li>
+    </ul>
+    <p class="small" style="margin-top:10px">Typical oxygen absorber sizes. Follow the maker of your absorbers if they say otherwise.</p>
+    <div class="abs" id="abs"></div>
+   </div>
+   <div>
+    <h2>Rehydrating</h2>
+    <ul>
+     <li>Weighing the water on your scale is the most accurate way. Put the cup on the scale, press Tare or Zero, and pour until it shows the amount.</li>
+     <li>Cooked meals and meats: hot water, cover, and wait 5 to 10 minutes. Stir and add a splash more if needed.</li>
+     <li>Fruit: cold water. Add less than the full amount if you like it a little firm.</li>
+     <li>Raw eggs and milk: cold water, mix well, and cook or chill as you would fresh.</li>
+     <li>Using part of a bag? Each label lists the water per unit of food, and each food has a quick calculator.</li>
+    </ul>
+   </div>
+   <div>
+    <h2>Hard to freeze-dry</h2>
+    <ul>
+     <li>Pure fats and very fatty foods, such as butter, mayonnaise and peanut butter, don't dry and go rancid.</li>
+     <li>Pure sugar, such as honey, syrup and jam, melts and stays sticky.</li>
+     <li>Thick pieces dry slowly. Slice to about ½ inch (about 1 cm) and spread in one layer.</li>
+    </ul>
+   </div>
+  </section>
+ </div>
+</main>
+
+<footer class="wrap"><span id="sync">Starting…</span></footer>
+<div id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button id="toast-u" data-act="undo" hidden>Undo</button></div>
+<dialog id="dlg" aria-labelledby="dlg-h">
+ <h3 id="dlg-h" style="margin:0">Your text is ready</h3>
+ <p class="hint">Press and hold the text below, choose Select all, then Copy.</p>
+ <textarea id="dlg-t" readonly></textarea>
+ <button class="pri" id="dlg-c">Close</button>
+</dialog>
+
+<script>
+{
+const U={g:1,oz:28.349523125,lb:453.59237};
+const UL={g:'g',oz:'oz',lb:'lb'};
+const UW={g:'gram',oz:'ounce',lb:'pound'};
+// key, name, typical % water (about, USDA FoodData)
+const FOODS=[
+ ['strawberries','Strawberries',91],['blueberries','Blueberries',84],['raspberries','Raspberries',86],['bananas','Bananas',75],
+ ['apples','Apples',86],['peaches','Peaches',89],['pineapple','Pineapple',86],['mango','Mango',84],['watermelon','Watermelon',91],
+ ['corn','Sweet corn',76],['peas','Green peas',79],['greenbeans','Green beans',90],['broccoli','Broccoli',89],['carrots','Carrots',88],
+ ['potatoes','Potatoes, cooked',77],['rice','Rice, cooked',68],['pasta','Pasta, cooked',62],['beans','Beans, cooked',65],
+ ['chicken','Chicken, cooked',65],['beef','Ground beef, cooked',58],['eggs','Eggs, raw',76],['milk','Milk',87],
+ ['yogurt','Yogurt',85],['cheese','Cheddar cheese',37],['soup','Broth soup',92],['chili','Chili or stew',78]
+];
+const FM=Object.fromEntries(FOODS.map(f=>[f[0],f]));
+const ABS=[['Pint',50],['Quart',100],['Half gallon',200],['Gallon',300]];
+// starter equipment; only saved once the person edits it
+const DEF_GEAR={updatedAt:0,trays:[{id:'tray1',name:'My tray',weight:null,withLid:null}],
+ storage:[['pint','Small mylar bag (pint)',50],['quart','Medium mylar bag (quart)',100],['half','Mylar bag (half gallon)',200],['gallon','Large mylar bag (gallon)',300],['jarp','Pint jar',50],['jarq','Quart jar',100]].map(([id,name,cc])=>({id,name,weight:null,cc}))};
+const gear=()=>S.gear||DEF_GEAR;
+const trayP=id=>gear().trays.find(x=>x.id===id);
+const storP=id=>gear().storage.find(x=>x.id===id);
+const SITE=false; // true in the stand-alone website copy
+const KEY='fdlog.v1';
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=s=>{if(!s)return 'No date';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+
+let S={batches:[],del:[],unit:'g',tare:null,q:''};
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.batches))S={...S,...j}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- numbers ---------- */
+const un=()=>S.unit;
+const num=(v,d)=>v.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:0});
+function w(g){if(g==null||!isFinite(g))return '–';const x=g/U[un()];const d=un()==='g'?(Math.abs(x)<100?1:0):2;return num(x,d)+' '+UL[un()]}
+function inVal(g){if(g==null||!isFinite(g))return '';const x=g/U[un()];return String(+x.toFixed(un()==='g'?1:un()==='oz'?2:3))}
+function parse(s){s=String(s).trim().replace(',','.');if(s==='')return null;const n=parseFloat(s);return isFinite(n)&&n>=0?n*U[un()]:null}
+// grams of water -> kitchen measures (US cups/tbsp/tsp, nearest ½ tsp)
+function cups(ml){
+ if(ml==null||!isFinite(ml)||ml<=0)return '–';
+ // finer steps for small amounts, nearest tablespoon above 2 cups
+ const st=ml<60?0.5:ml<240?1:3;
+ let t=Math.round(ml/4.92892/st)*st;
+ if(t<0.5)return 'a splash';
+ const q=Math.floor(t/12);t-=q*12;const tb=Math.floor(t/3);t-=tb*3;
+ const F=['','¼','½','¾'],out=[];
+ if(q){const wh=Math.floor(q/4),fr=q%4;out.push((wh||'')+F[fr]+(q>4?' cups':' cup'))}
+ if(tb)out.push(tb+' tbsp');
+ if(t)out.push((Math.floor(t)||'')+(t%1?'½':'')+' tsp');
+ return out.join(' + ');
+}
+function wsub(g){if(g==null||!isFinite(g))return '';const ml=num(g,g<100?1:0)+' mL';return un()==='g'?num(g,g<100?1:0)+' g · '+ml:(un()==='oz'?num(g/U.oz,1)+' oz':w(g))+' on your scale · '+ml}
+
+/* ---------- math ---------- */
+// empty-tray weight to subtract before (tb) and after (ta), from a saved tray with or without its lid
+function tares(t){
+ if(t.lidB===null||t.lidA===null)return {err:'Tap No lid or Lid on under both weights'};
+ if(t.kind&&t.kind!=='custom'){
+  const p=trayP(t.kind);
+  if(!p)return {err:'This tray type was removed. Pick another.'};
+  const tb=t.lidB?p.withLid:p.weight,ta=t.lidA?p.withLid:p.weight;
+  if(tb==null||ta==null){const need=(t.lidB&&p.withLid==null)||(t.lidA&&p.withLid==null)?'with-lid':'no-lid';
+   return {err:'Save the '+need+' empty weight of “'+p.name+'” in My equipment',gear:1}}
+  return {tb,ta};
+ }
+ const e=t.tare;
+ if(t.tare==null&&(!t.lidB||!t.lidA))return {err:'Enter the empty tray weight (no lid)'};
+ if((t.lidB||t.lidA)&&t.tareLid==null)return {err:'Enter the empty tray weight with lid'};
+ return {tb:t.lidB?t.tareLid:e,ta:t.lidA?t.tareLid:e};
+}
+function tc(t){
+ const r={ok:false},b=t.before,a=t.after;
+ if(b==null||a==null)return r;
+ const k=tares(t);if(k.err){r.err=k.err;r.gear=k.gear;return r}
+ r.tb=k.tb;r.ta=k.ta;r.wet=b-k.tb;r.dry=a-k.ta;
+ if(r.wet<=0){r.err='Before must be more than the empty tray';return r}
+ if(r.dry<=0){r.err='After must be more than the empty tray';return r}
+ r.water=r.wet-r.dry;
+ if(r.water<0){r.err='Food weighs more after than before. Check the lid boxes.';return r}
+ r.ok=true;r.pct=r.water/r.wet;r.ratio=r.water/r.dry;return r;
+}
+// container saved weight, if the scale reading includes it
+const bagStor=b=>storP(b.storage??b.size);
+function bagCW(b){const s=bagStor(b);return b.incl&&s&&s.weight!=null?s.weight:0}
+const bagFood=b=>b.grams==null?0:b.grams-bagCW(b);
+function ic(it){
+ const T={};let W=0,D=0,n=0;
+ it.trays.forEach(t=>{const c=tc(t);T[t.id]=c;if(c.ok){W+=c.water;D+=c.dry;n++}});
+ const ratio=D>0?W/D:null,used={},B={};let packed=0,sD=0,sW=0;
+ // food taken by specific-tray bags leaves a pool whose ratio mixed bags use
+ it.bags.forEach(b=>{if(b.mode==='split')for(const t of it.trays){const g=b.parts?.[t.id],c=T[t.id];if(g&&c.ok){sD+=g;sW+=g*c.ratio}}});
+ const mixR=D-sD>0.5?(W-sW)/(D-sD):ratio;
+ it.bags.forEach(b=>{
+  let dry=0,wat=0,ok=true;
+  if(b.mode==='split'){
+   for(const t of it.trays){const g=b.parts?.[t.id];if(!g)continue;const c=T[t.id];dry+=g;used[t.id]=(used[t.id]||0)+g;if(c.ok)wat+=g*c.ratio;else ok=false}
+  }else{const fd=bagFood(b);if(fd<0)ok=false;dry=Math.max(0,fd);if(ratio==null)ok=false;else wat=dry*mixR}
+  packed+=dry;B[b.id]={dry,water:wat,ok:ok&&dry>0,neg:b.mode!=='split'&&bagFood(b)<0};
+ });
+ return {T,W,D,n,ratio,used,packed,left:D-packed,B,pct:(W+D)>0?W/(W+D):null};
+}
+
+// longest food word found in the typed name wins ("pineapple" beats "apple")
+function guessFood(name){const n=name.toLowerCase();let best=null,bl=0;
+ for(const f of FOODS){const toks=[f[0].replace(/s$/,''),...f[1].toLowerCase().split(',')[0].split(' or ')];
+  for(const t of toks)if(t.length>2&&n.includes(t)&&t.length>bl){best=f;bl=t.length}}
+ return best}
+/* ---------- model helpers ---------- */
+const cur=()=>{const h=location.hash.slice(1);return h.startsWith('b-')?S.batches.find(b=>b.id===h.slice(2)):null};
+function newTray(){const l=S.lastTray||{};const kind=l.kind&&(l.kind==='custom'||trayP(l.kind))?l.kind:(gear().trays[0]?.id||'custom');return {id:nid(),kind,lidB:null,lidA:null,tare:S.tare,before:null,after:null}}
+function defStor(){const l=S.lastStor;if(l!=null&&(l===''||storP(l)))return l;return gear().storage.find(x=>x.weight!=null)?.id??''}
+const isJar=id=>/jar/i.test(storP(id)?.name||'');
+const newBag=n=>({id:nid(),label:(isJar(defStor())?'Jar ':'Bag ')+n,storage:defStor(),incl:true,mode:'mix',grams:null,parts:{}});
+let gearEdit=0;
+function gearTouch(){if(!S.gear)S.gear=JSON.parse(JSON.stringify(DEF_GEAR));S.gear.updatedAt=Date.now();gearEdit=Date.now();queueMicrotask(()=>{saveLocal();queueGear()})}
+const newItem=()=>({id:nid(),name:'',food:'',trays:[newTray()],bags:[],calc:null});
+function newBatch(){return {id:nid(),kind:'batch',name:'',date:today(),notes:'',items:[newItem()],updatedAt:Date.now()}}
+const lastEdit={};
+function touch(b){b.updatedAt=Date.now();lastEdit[b.id]=Date.now();saveLocal();queue(b)}
+
+/* ---------- list view ---------- */
+function bstats(b){let W=0,n=0,bags=0;b.items.forEach(it=>{const c=ic(it);W+=c.W;n+=it.trays.length;bags+=it.bags.length});return {W,n,bags}}
+function cards(){
+ const q=(S.q||'').toLowerCase().trim();
+ const rows=S.batches.slice().sort((a,b)=>(a.example?1:0)-(b.example?1:0)||(b.date||'').localeCompare(a.date||'')||b.updatedAt-a.updatedAt)
+  .filter(b=>!q||[b.name,b.notes,...b.items.map(i=>i.name)].join(' ').toLowerCase().includes(q));
+ if(!rows.length)return '<p class="hint">No batches match that search.</p>';
+ return rows.map(b=>{const s=bstats(b);const foods=b.items.map(i=>i.name||'Unnamed food').join(', ');
+  return `<button class="bcard" data-act="open" data-b="${esc(b.id)}"><strong>${esc(b.name||b.items.map(i=>i.name).filter(Boolean).join(', ')||'Untitled batch')}</strong><span class="d">${esc(fdate(b.date))}</span>
+  <div class="foods">${esc(foods)}</div>
+  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span></div></button>`}).join('');
+}
+const TRAYART=`<svg viewBox="0 0 400 300" role="img" aria-label="A freeze dryer tray of sliced strawberries with water drops lifting off">
+ <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f7"/><stop offset="1" stop-color="#b9c9d6"/></linearGradient></defs>
+ <ellipse cx="200" cy="262" rx="170" ry="14" fill="#0a5291" opacity=".12"/>
+ <path d="M40 170 L360 170 L340 250 L60 250 Z" fill="url(#tg)" stroke="#8aa3b8" stroke-width="3"/>
+ <path d="M40 170 L360 170" stroke="#fff" stroke-width="3"/>
+ <g fill="#e2414f">${[70,115,160,205,250,295].map((x,i)=>`<ellipse cx="${x+(i%2)*8}" cy="${200+(i%2)*14}" rx="20" ry="13"/><ellipse cx="${x+22-(i%2)*8}" cy="${224-(i%2)*10}" rx="18" ry="11"/>`).join('')}</g>
+ <g fill="#fff" opacity=".55">${[70,115,160,205,250,295].map((x,i)=>`<circle cx="${x+(i%2)*8-6}" cy="${196+(i%2)*14}" r="2"/><circle cx="${x+(i%2)*8+5}" cy="${202+(i%2)*14}" r="2"/>`).join('')}</g>
+ <g fill="#1279d6">${[[120,120,1],[180,90,1.3],[245,110,1],[300,70,.8],[150,50,.8],[215,35,.7]].map(([x,y,s])=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -16 C8 -4 12 2 12 8 A12 12 0 0 1 -12 8 C-12 2 -8 -4 0 -16Z" opacity="${.5+s/3}"/>`).join('')}</g>
+</svg>`;
+function renderList(){
+ if(!S.batches.length){
+  app.innerHTML=`<div class="empty"><div><h1>Weigh it, dry it, bag it right</h1>
+  <p class="lead" style="font-size:18px;margin-top:12px">Log each tray before and after drying. Then weigh food into bags and get the exact water to add back for each one, even when a bag takes food from two trays.</p>
+  <ol class="first"><li><b>Weigh your empty trays and bags once</b> in <button class="link" data-act="gear">My equipment</button>, with and without the lid.</li><li><b>Start a batch</b> and weigh each tray before and after drying.</li><li><b>Weigh each filled bag</b> and write the water on its label.</li></ol>
+  <div class="acts"><button class="pri" data-act="${S.gear?'newBatch':'gear'}">${S.gear?'Start a batch':'Set up my equipment'}</button>${S.gear?'':'<button data-act="newBatch">Start a batch</button>'}<button data-act="example">See an example batch</button></div>
+  <p style="margin-top:14px">New phone? <button class="link" data-act="gotoRestore" style="min-height:0;padding:0;font-size:inherit">Restore your batches from a backup</button></p>${SITE&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<p class="small" style="margin-top:10px">Tip: add this app to your home screen. On iPhone, tap the Share button in Safari, then <b>Add to Home Screen</b>. On Android, tap the ⋮ menu, then <b>Add to Home screen</b>.</p>':''}</div>${TRAYART}</div>`;
+  return;
+ }
+ const unb=S.batches.filter(b=>!b.example&&(b.updatedAt||0)>(S.lastBackup||0));
+ const nudge=unb.length?`<div class="msg warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px"><span>${unb.length===1?esc(unb[0].name||unb[0].items.map(i=>i.name).filter(Boolean).join(', ')||'A batch')+' isn\'t':unb.length+' batches aren\'t'} in a backup yet.</span><button class="pri" data-act="backup">Back up now</button></div>`:'';
+ app.innerHTML=nudge+`<div class="lhead"><h1>Your batches</h1><button class="pri" data-act="newBatch">New batch</button></div>
+ <input id="q" type="search" placeholder="Search batches and foods" aria-label="Search batches" value="${esc(S.q)}">
+ <div id="blist">${cards()}</div>`;
+}
+
+/* ---------- batch view ---------- */
+function fld(id,label,g,attrs){return `<label class="f"><span>${label}</span><span class="in"><input id="${id}" aria-label="${label}" inputmode="decimal" autocomplete="off" placeholder="0" ${attrs} value="${inVal(g)}"><i>${UL[un()]}</i></span></label>`}
+function trayItemHTML(it,ix){
+ const fo='<option value="">Food type (optional)</option>'+FOODS.map(f=>`<option value="${f[0]}"${it.food===f[0]?' selected':''}>${esc(f[1])}</option>`).join('');
+ const trays=it.trays.map((t,i)=>{
+  if(t.c)return `<div class="mini"><button class="minib" data-act="tog" data-t="${t.id}" aria-expanded="false"><b>Tray ${i+1}</b><span class="ms" id="m-${t.id}"></span><span class="chev" aria-hidden="true">▾</span></button></div>`;
+  const custom=!t.kind||t.kind==='custom';
+  const to=gear().trays.map(q=>`<option value="${esc(q.id)}"${t.kind===q.id?' selected':''}>${esc(q.name)}</option>`).join('')+`<option value="custom"${custom?' selected':''}>Type a weight</option>`;
+  const lidBox=(f,on)=>`<div class="seg${on===null?' ask':''}" role="radiogroup" aria-label="Lid when weighed ${f==='lidB'?'before':'after'} drying">${[[0,'No lid'],[1,'Lid on']].map(([v,l])=>`<label><input type="radio" name="${t.id}-${f}" id="t-${t.id}-${f}-${v}" data-t="${t.id}" data-f="${f}" value="${v}"${on!==null&&!!on===!!v?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
+  return `<div class="trow">
+  <button class="tn tog" data-act="tog" data-t="${t.id}" aria-expanded="true" aria-label="Tray ${i+1}, tap to fold up">Tray ${i+1} <span class="chev" aria-hidden="true">▴</span></button>
+  <div class="tk"><label class="f"><span>Tray</span><select id="t-${t.id}-kind" data-t="${t.id}" data-f="kind">${to}</select></label>
+  ${custom?fld(`t-${t.id}-tare`,'Empty tray, no lid',t.tare,`data-t="${t.id}" data-f="tare"`):''}
+  ${custom&&(t.lidB||t.lidA)?fld(`t-${t.id}-tareLid`,'Empty tray with lid',t.tareLid,`data-t="${t.id}" data-f="tareLid"`):''}</div>
+  <div class="tbw">${fld(`t-${t.id}-before`,'Before drying',t.before,`data-t="${t.id}" data-f="before"`)}${lidBox('lidB',t.lidB)}<small class="echo" id="e-${t.id}-b"></small></div>
+  <div class="taw">${fld(`t-${t.id}-after`,'After drying',t.after,`data-t="${t.id}" data-f="after"`)}${lidBox('lidA',t.lidA)}<small class="echo" id="e-${t.id}-a"></small></div>
+  <div class="out ow"><span>Water removed</span><output id="o-${t.id}-w"></output></div>
+  <div class="out od"><span>Dry food</span><output id="o-${t.id}-d"></output></div>
+  <button class="x" data-act="delTray" data-t="${t.id}" aria-label="Remove tray ${i+1}">×</button>
+ </div>`}).join('');
+ const anyOpen=it.trays.some(t=>!t.c);
+ return `<section class="item" data-i="${it.id}">
+  <div class="ihead">
+   <label class="f"><span>Food ${ix+1}</span><input class="iname" id="i-${it.id}-name" data-f="name" value="${esc(it.name)}" placeholder="What's on these trays?" autocomplete="off"></label>
+   <label class="f ftype"><span>What kind of food? (optional)</span><select id="i-${it.id}-food" data-f="food">${fo}</select></label>
+   <button class="x" data-act="delItem" aria-label="Remove this food">×</button>
+  </div>
+  <div class="shead"><h3>Trays</h3>${it.trays.length>1?`<button class="link" data-act="foldAll" data-k="t" data-v="${anyOpen?1:0}">${anyOpen?'Fold up all':'Open all'}</button>`:''}</div>
+  <p class="hint">Weigh each tray with its food right before drying and again right after. Put every tray of this food here. Tap a tray's name to fold it up.</p>
+  ${trays}
+  <button class="addt" data-act="addTray">+ Add tray</button>
+  <div class="sum" id="sum-${it.id}"></div>
+ </section>`;
+}
+function bagItemHTML(it,ix){
+ const bags=it.bags.map((g,i)=>{
+  if(g.c)return `<div class="mini"><button class="minib" data-act="tog" data-g="${g.id}" aria-expanded="false"><b>${esc(g.label||'Bag')}</b><span class="ms" id="m-${g.id}"></span><span class="chev" aria-hidden="true">▾</span></button></div>`;
+  const sid=g.storage??g.size??'',s=storP(sid),hasW=s&&s.weight!=null;
+  const so=`<option value=""${!s?' selected':''}>None, or scale zeroed</option>`+gear().storage.map(x=>`<option value="${esc(x.id)}"${sid===x.id?' selected':''}>${esc(x.name)}${x.weight!=null?' · '+esc(w(x.weight)):''}</option>`).join('');
+  const gross=hasW&&g.incl;
+  const wt=g.mode==='split'
+   ?it.trays.map((t,ti)=>fld(`g-${g.id}-p-${t.id}`,`Food from tray ${ti+1}`,g.parts?.[t.id],`data-g="${g.id}" data-p="${t.id}"`)).join('')+'<p class="small wide">The container is only used for the label here. Enter food weights only, not the bag: put the bag on the scale and press Tare or Zero, add food from one tray and note the weight, then press Tare or Zero again before adding the next tray.</p>'
+   :fld(`g-${g.id}-grams`,gross?'Container + food':'Food in bag',g.grams,`data-g="${g.id}" data-f="grams"`)
+    +(hasW?`<label class="lid wide"><input type="checkbox" id="g-${g.id}-incl" data-g="${g.id}" data-f="incl"${g.incl?' checked':''}> Weighed in the container (subtract ${esc(w(s.weight))})</label>`:'')
+    +`<button class="sm" data-act="rest" data-g="${g.id}">Fill with what's left</button>`
+    +(s&&!hasW?`<p class="small wide">Save this container's empty weight in <button class="link" data-act="gear">My equipment</button> to weigh it with the food in it.</p>`:'');
+  return `<div class="brow">
+   <div class="bmeta">
+    <button class="tn tog" data-act="tog" data-g="${g.id}" aria-expanded="true" aria-label="${esc(g.label||'Bag')}, tap to fold up">${esc(g.label||'Bag')} <span class="chev" aria-hidden="true">▴</span></button>
+    <label class="f grow"><span>Label</span><input id="g-${g.id}-label" data-g="${g.id}" data-f="label" value="${esc(g.label)}" autocomplete="off"></label>
+    <label class="f"><span>Container</span><select id="g-${g.id}-storage" data-g="${g.id}" data-f="storage">${so}</select></label>
+    <label class="f"><span>Food comes from</span><select id="g-${g.id}-mode" data-g="${g.id}" data-f="mode"><option value="mix"${g.mode!=='split'?' selected':''}>All trays, mixed</option><option value="split"${g.mode==='split'?' selected':''}>Specific trays</option></select></label>
+   </div>
+   <div class="bwt">${wt}</div>
+   <div><div class="bwater"><span>Water to add back</span><output id="o-${g.id}-c" class="big"></output><output id="o-${g.id}-m" class="sub"></output></div>
+   <div class="bact"><button class="sm" data-act="copyLabel" data-g="${g.id}">Copy label</button><button class="x" data-act="delBag" data-g="${g.id}" aria-label="Remove ${esc(g.label)}">×</button></div></div>
+  </div>`}).join('');
+ const anyOpen=it.bags.some(g=>!g.c);
+ return `<section class="item" data-i="${it.id}">
+  <div class="shead"><h3>${esc(it.name||'Food '+(ix+1))}</h3>${it.bags.length>1?`<button class="link" data-act="foldAll" data-k="g" data-v="${anyOpen?1:0}">${anyOpen?'Fold up all':'Open all'}</button>`:''}</div>
+  <p class="small" id="br-${it.id}"></p>
+  ${it.bags.length?'':'<p class="hint">Pick the container and weigh it with the food in it, and the app subtracts the container\'s saved weight. Or put the empty bag on the scale, press Tare or Zero, then add food and enter just the food. If a bag holds food from more than one tray, choose <b>Specific trays</b> and enter how much food came from each.</p>'}
+  ${bags}
+  <button class="addt" data-act="addBag">+ Add a bag or jar</button>
+  <div class="pack" id="pk-${it.id}"></div>
+  <div class="pcalc">
+   <span style="font-weight:600;padding-bottom:10px">Rehydrating only some? Enter the dry food you'll use:</span>
+   ${fld(`i-${it.id}-calc`,'Dry food',it.calc,'data-f="calc"')}
+   <output id="o-${it.id}-pc"></output>
+  </div>
+ </section>`;
+}
+const TAB={};
+function tabOf(b){if(TAB[b.id])return TAB[b.id];const all=b.items.flatMap(it=>{const c=ic(it);return it.trays.map(t=>c.T[t.id].ok)});return all.length&&all.every(Boolean)&&b.items.some(it=>it.bags.length)?'bags':'trays'}
+function renderBatch(b){
+ const tab=tabOf(b),nT=b.items.reduce((n,it)=>n+it.trays.length,0),nB=b.items.reduce((n,it)=>n+it.bags.length,0);
+ const tabs=`<div class="tabs" role="tablist" aria-label="Batch steps">
+  <button role="tab" id="tab-trays" aria-selected="${tab==='trays'}" data-act="tab" data-v="trays"><b>1. Trays</b><small>${nT} tray${nT===1?'':'s'}</small></button>
+  <button role="tab" id="tab-bags" aria-selected="${tab==='bags'}" data-act="tab" data-v="bags"><b>2. Bags and jars</b><small>${nB} packed</small></button></div>`;
+ const foot=`<p class="hint">Everything saves as you type. There's no save button.</p>
+ <div class="bfoot"><button class="pri" data-act="home">Done</button><button data-act="copySum">Copy summary</button><button data-act="copyLabels">Copy all labels</button><button class="danger" data-act="delBatch">Delete batch</button></div>`;
+ const body=tab==='trays'?`<div class="btotal" id="btotal"></div>
+ ${b.items.map(trayItemHTML).join('')}
+ <div class="addrow"><button data-act="addItem">+ Add another food</button></div>
+ <div class="nextrow"><button class="pri big" data-act="tab" data-v="bags">Next: bags and jars →</button></div>
+ <label class="f"><span>Notes</span><textarea id="bnotes" data-bf="notes" rows="3" placeholder="Dryer settings, run time, how it turned out">${esc(b.notes)}</textarea></label>`
+ :`<section class="tsum" aria-label="From your trays"><div class="shead"><h3>From your trays</h3><button class="link" data-act="tab" data-v="trays">Edit trays</button></div>
+  <div class="tsg"><span class="th">Food</span><span class="th">Dry food</span><span class="th">Water removed</span><span class="th">Water per 1 ${UL[un()]} food</span>
+  ${b.items.map(it=>`<div class="tsr" id="ts-${it.id}"></div>`).join('')}</div></section>
+ ${b.items.map(bagItemHTML).join('')}`;
+ app.innerHTML=`<div class="crumbs"><button class="link" data-act="home">← All batches</button></div>
+ <div class="bhead">
+  <label class="f"><span>Batch name (optional)</span><input id="bn" data-bf="name" value="${esc(b.name)}" placeholder="e.g. Berries and chili" autocomplete="off"></label>
+  <label class="f"><span>Date</span><input id="bd" type="date" data-bf="date" value="${esc(b.date)}"><small id="bd-warn" class="chg"></small></label>
+ </div>
+ ${tabs}<div role="tabpanel" aria-labelledby="tab-${tab}">${body}</div>${foot}`;
+ b.items.forEach(refreshItem);refreshTotal(b);
+}
+function refreshTotal(b){
+ const el=$('#btotal');if(!el)return;let W=0,D=0,n=0,bags=0;
+ b.items.forEach(it=>{const c=ic(it);W+=c.W;D+=c.D;n+=c.n;bags+=it.bags.length});
+ el.innerHTML=`<div><span>Trays weighed</span><strong>${n}</strong></div><div><span>Total water removed</span><strong class="wtr">${W>0?esc(w(W)):'–'}</strong>${W>0?'<small>'+esc(cups(W))+'</small>':''}</div><div><span>Total dry food</span><strong>${D>0?esc(w(D)):'–'}</strong></div><div><span>Bags</span><strong>${bags}</strong></div>`;
+}
+function set(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html}
+function refreshItem(it){
+ const c=ic(it);
+ it.trays.forEach(t=>{const x=c.T[t.id],k=tares(t);
+  const ask='<b class="askt">Was the lid on when you weighed?</b>';
+  set(`e-${t.id}-b`,t.lidB===null?ask:k.tb!=null?'Takes off '+esc(w(k.tb))+' of tray':'');set(`e-${t.id}-a`,t.lidA===null?ask:k.ta!=null?'Takes off '+esc(w(k.ta))+' of tray':'');
+  if(x.ok){set(`o-${t.id}-w`,`<span class="w">${esc(w(x.water))}</span><small>${esc(cups(x.water))}</small>`);set(`o-${t.id}-d`,`<span>${esc(w(x.dry))}</span><small>${Math.round(x.pct*100)}% was water</small>`)}
+  else{set(`o-${t.id}-w`,x.err?`<span class="err">${esc(x.err)}</span>`+(x.gear?'<button class="link" data-act="gear" style="min-height:32px;text-align:left">Open My equipment</button>':''):'<small>–</small>');set(`o-${t.id}-d`,'<small>–</small>')}
+ });
+ it.bags.forEach(g=>{const x=c.B[g.id];
+  const tol=Math.max(1,c.D*0.005),overT=g.mode==='split'&&it.trays.some(t=>g.parts?.[t.id]&&c.T[t.id].ok&&(c.used[t.id]||0)>c.T[t.id].dry+tol);
+  const ovr=c.n&&x.dry>0&&(g.mode==='split'?overT:c.left<-tol)?'<span class="chg">The bags hold more food than the trays made. Check the weights below.</span>':'';
+  const chg=ovr+(x.ok&&g.copied!=null&&Math.abs(g.copied-x.water)>=1?`<span class="chg">Changed since you copied its label (was ${esc(w(g.copied))} of water, now ${esc(w(x.water))}). Update the label.</span>`:'');
+  const prov=x.ok&&it.trays.some(t=>!c.T[t.id].ok)?'<span class="chg">Not final: a tray of this food isn\'t fully weighed yet.</span>':'';
+  if(x.ok){set(`o-${g.id}-c`,esc(cups(x.water)));set(`o-${g.id}-m`,esc(wsub(x.water))+'<br>for '+esc(w(x.dry))+' of food'+chg+prov)}
+  else{set(`o-${g.id}-c`,'–');set(`o-${g.id}-m`,x.neg?'That is less than the empty container weighs.':x.dry>0?'Finish the tray weights on the Trays tab':'Enter the weight above')}
+ });
+ it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry`:'<span class="err">Not finished, tap to open</span>')});
+ it.bags.forEach(g=>{const x=c.B[g.id],st=bagStor(g);set(`m-${g.id}`,x.ok?`${st?esc(st.name)+' · ':''}${esc(w(x.dry))} food · <span class="w">add ${esc(cups(x.water))}</span>`:'<span class="err">Not finished, tap to open</span>')});
+ const bad=it.trays.map((t,i)=>c.T[t.id].ok?0:i+1).filter(Boolean);
+ set('ts-'+it.id,`<b>${esc(it.name||'Unnamed food')}</b><span>${c.D?esc(w(c.D)):'–'}<small>${c.n} of ${it.trays.length} tray${it.trays.length===1?'':'s'}</small></span><span class="w">${c.W?esc(w(c.W)):'–'}${c.W?'<small>'+esc(cups(c.W))+'</small>':''}</span><span>${c.ratio!=null?num(c.ratio,1)+' '+UL[un()]:'–'}</span>${bad.length?`<em class="err">Tray ${bad.join(', ')} not finished. <button class="link" data-act="tab" data-v="trays">Go to trays</button></em>`:''}`);
+ set('br-'+it.id,c.ratio!=null?`Each 1 ${UL[un()]} of dry food gets ${num(c.ratio,1)} ${UL[un()]} of water.`:'Weigh the trays for this food first.');
+ set('sum-'+it.id,sumHTML(it,c));set('pk-'+it.id,packHTML(it,c));
+ set(`o-${it.id}-pc`,c.ratio!=null&&it.calc>0?'Add '+esc(cups(it.calc*c.ratio))+' <span class="small">('+esc(wsub(it.calc*c.ratio))+')</span>':'');
+}
+function sumHTML(it,c){
+ if(!c.n)return '<p class="hint" style="margin:0">Enter the before and after weights for a tray to see how much water came out.</p>';
+ const max=Math.max(...it.trays.map(t=>c.T[t.id].ok?c.T[t.id].wet:0));
+ const bars=it.trays.map((t,i)=>{const x=c.T[t.id];
+  if(!x.ok)return `<div class="tbar"><span>Tray ${i+1}</span><div class="track"><em>${x.err||'Waiting for weights'}</em></div><small></small></div>`;
+  return `<div class="tbar"><span>Tray ${i+1}</span><div class="track" style="width:${(x.wet/max*100).toFixed(1)}%"><b class="wat" style="width:${(x.pct*100).toFixed(1)}%">${x.pct>.18?'water':''}</b><b class="dry" style="width:${((1-x.pct)*100).toFixed(1)}%">${x.pct<.82?'food':''}</b></div><small>${esc(w(x.wet))} fresh</small></div>`}).join('');
+ let msg='';const f=FM[it.food];
+ const okT=it.trays.map((t,i)=>[t,i]).filter(([t])=>c.T[t.id].ok),key=t=>(t.lidB?1:0)+'/'+(t.lidA?1:0),cnt={};okT.forEach(([t])=>cnt[key(t)]=(cnt[key(t)]||0)+1);
+ if(okT.length>2&&Object.keys(cnt).length>1){const common=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];const odd=okT.filter(([t])=>key(t)!==common).map(([,i])=>i+1);
+  msg+=`<div class="msg warn">Tray ${odd.join(', ')} ${odd.length>1?'have':'has'} a different lid setting than the other trays. Is that right?</div>`}
+ if(f&&c.pct!=null){const p=Math.round(c.pct*100);
+  if(c.pct*100<f[2]-10)msg+=`<div class="msg warn">Only ${p}% of the weight came out as water. ${esc(f[1])} is usually about ${f[2]}% water, so this may not be fully dry. Check the thickest pieces before you pack.</div>`;
+  else if(c.pct*100>f[2]+6)msg+=`<div class="msg warn">${p}% came out as water, more than the usual ${f[2]}% for ${esc(f[1].toLowerCase())}. Double-check the empty tray weight.</div>`;
+  else msg+=`<div class="msg ok">${p}% of the weight came out as water, in line with ${esc(f[1].toLowerCase())} (about ${f[2]}%).</div>`;
+ }
+ const uw=UW[un()];
+ return `<div class="kpis">
+  <div class="k"><span>Water removed</span><strong class="wtr">${esc(cups(c.W))}</strong><small>${esc(wsub(c.W))}</small></div>
+  <div class="k"><span>Dry food</span><strong>${esc(w(c.D))}</strong><small>from ${c.n} tray${c.n>1?'s':''}</small></div>
+  <div class="k"><span>Water per ${uw} of food</span><strong>${num(c.ratio,1)} ${UL[un()]}</strong><small>for every 1 ${UL[un()]} of dry food</small></div>
+ </div><div class="bars">${bars}</div>${msg}`;
+}
+function packHTML(it,c){
+ if(!it.bags.length||!c.D)return '';
+ const D=c.D,tol=Math.max(1,D*0.005);
+ const segs=it.bags.map(g=>{const x=c.B[g.id];return x.dry>0?`<b style="width:${Math.min(100,x.dry/D*100).toFixed(1)}%" title="${esc(g.label)}">${esc(g.label)}</b>`:''}).join('');
+ let t;
+ if(c.packed<=0)t='<p class="packtxt">Nothing packed yet.</p>';
+ else if(c.left>tol)t=`<p class="packtxt">${esc(w(c.left))} of dry food still to pack.</p>`;
+ else if(c.left<-tol)t=`<p class="packtxt over">The bags add up to ${esc(w(-c.left))} more than came off the trays. Check the weights.</p>`;
+ else t='<p class="packtxt">All the dry food is packed.</p>';
+ const over=it.trays.map((tr,i)=>{const x=c.T[tr.id],u=c.used[tr.id]||0;return x.ok&&u>x.dry+tol?`<p class="packtxt over">Bags take ${esc(w(u))} from tray ${i+1}, which only had ${esc(w(x.dry))}.</p>`:''}).join('');
+ return `<div class="alloc" role="img" aria-label="How the dry food is split between bags">${segs}</div>${t}${over}`;
+}
+
+/* ---------- labels & summary ---------- */
+const HOT=['chicken','beef','chili','soup','rice','pasta','beans','potatoes'],COLD=['strawberries','blueberries','raspberries','bananas','apples','peaches','pineapple','mango','watermelon','eggs','milk','yogurt','cheese'];
+function howTo(food){return HOT.includes(food)?'Use hot water. Stir, cover and wait 5 to 10 minutes.':COLD.includes(food)?'Use cold water. Stir and wait a few minutes. Use a little less for a crisper texture.':'Use warm water. Stir, cover and wait 5 to 10 minutes.'}
+function labelText(b,it,g,c){
+ const x=c.B[g.id],s=bagStor(g),u=UL[un()];
+ return [
+  (it.name||'Freeze-dried food')+(g.label?' — '+g.label:''),
+  'Packed '+fdate(b.date)+(b.name?' · '+b.name:''),
+  'Dry food: '+w(x.dry)+(s?' in '+s.name.toLowerCase():''),
+  x.ok?'To rehydrate, add '+cups(x.water)+' of water ('+wsub(x.water)+').':'Add water: weights not finished',
+  x.ok?howTo(it.food):'',
+  x.ok?'Using only some? Add '+num(x.water/x.dry,1)+' '+u+' of water for every 1 '+u+' of dry food.':'',
+  x.ok&&it.trays.some(t=>!c.T[t.id].ok)?'NOT FINAL: a tray of this food was not fully weighed.':'',
+  s&&s.cc?'Oxygen absorber: '+s.cc+' cc':''
+ ].filter(Boolean).join('\n');
+}
+function allLabels(b){return b.items.flatMap(it=>{const c=ic(it);return it.bags.map(g=>labelText(b,it,g,c))}).join('\n\n')}
+function summary(b){
+ const L=[(b.name||'Untitled batch')+' — '+fdate(b.date)];
+ b.items.forEach(it=>{const c=ic(it);L.push('',it.name||'Unnamed food');
+  it.trays.forEach((t,i)=>{const x=c.T[t.id];const lid=v=>v?'lid on':'no lid';const tn=t.kind&&t.kind!=='custom'?trayP(t.kind)?.name:'';L.push(`  Tray ${i+1}${tn?' ('+tn+')':''}: `+(x.ok?`${w(t.before)} before (${lid(t.lidB)}, tray ${w(x.tb)}), ${w(t.after)} after (${lid(t.lidA)}, tray ${w(x.ta)}) = ${w(x.water)} water removed, ${w(x.dry)} dry food`:'not finished'))});
+  if(c.n)L.push(`  Total: ${w(c.W)} water removed (${cups(c.W)}), ${w(c.D)} dry food, ${num(c.ratio,1)} : 1 water to food`);
+  it.bags.forEach(g=>{const x=c.B[g.id],s=bagStor(g);const ps=it.trays.map((t,i)=>g.parts?.[t.id]?[i+1,g.parts[t.id]]:null).filter(Boolean);const from=g.mode!=='split'||!ps.length?'':ps.length===1?' from tray '+ps[0][0]:' from '+ps.map(([n,v])=>`tray ${n} (${w(v)})`).join(' + ');L.push(`  ${g.label}${s?' ('+s.name+')':''}: ${w(x.dry)} food${from} → add `+(x.ok?`${cups(x.water)} (${wsub(x.water)})`:'unfinished'))});
+  if(c.n&&c.left>Math.max(1,c.D*0.005))L.push(`  Not packed yet: ${w(c.left)} of dry food`);
+ });
+ if(b.notes)L.push('','Notes: '+b.notes);
+ return L.join('\n');
+}
+
+/* ---------- example ---------- */
+function example(){
+ // typed tray weights, lid on going in and off coming out, like a real run
+ const t=[0,1,2].map(()=>({id:nid(),kind:'custom',tare:540,tareLid:720,lidB:true,lidA:false,before:0,after:0}));
+ [[2170,676],[2190,678],[2155,673]].forEach(([a,z],i)=>{t[i].before=a;t[i].after=z});
+ const ct={id:nid(),tare:540,before:2140,after:940};
+ const parts={};parts[t[1].id]=40;parts[t[2].id]=30;
+ return {id:nid(),kind:'batch',example:true,name:'Berries and chili (example)',date:today(),notes:'Example batch. The strawberry trays were weighed with the lid on going in and no lid coming out. Bag C takes food from trays 2 and 3 only. Replace these numbers with your own, or delete it.',updatedAt:Date.now(),items:[
+  {id:nid(),name:'Strawberries',food:'strawberries',calc:null,trays:t,bags:[
+   {id:nid(),label:'Bag A',storage:'',incl:false,mode:'mix',grams:150,parts:{}},
+   {id:nid(),label:'Bag B',storage:'quart',incl:false,mode:'mix',grams:90,parts:{}},
+   {id:nid(),label:'Bag C',storage:'quart',incl:false,mode:'split',grams:null,parts}]},
+  {id:nid(),name:'Beef chili',food:'chili',calc:50,trays:[ct],bags:[1,2,3,4].map(n=>({id:nid(),label:'Meal '+n,storage:'pint',incl:false,mode:'mix',grams:100,parts:{}}))}
+ ]};
+}
+
+/* ---------- equipment view ---------- */
+function backupText(data){data=data||{app:'freeze-dry-log',v:1,at:Date.now(),unit:S.unit,gear:S.gear,batches:S.batches.filter(b=>!b.example).map(clean)};
+ return 'Freeze dry log backup, '+fdate(today())+'\nKeep this whole message. To get your batches back: open Freeze dry log, go to My equipment, tap Restore from a backup, and '+(SITE?'open this file or ':'')+'paste all of it.\n\n'+JSON.stringify(data)}
+function bkText(){return S.lastBackup?'Last backup: '+new Date(S.lastBackup).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'.':'No backup yet.'}
+function usage(kind,id){let n=0;const names=new Set();S.batches.filter(b=>!b.example).forEach(b=>b.items.forEach(it=>{const k=kind==='t'?it.trays.filter(t=>t.kind===id).length:it.bags.filter(g=>(g.storage??g.size)===id).length;if(k){n+=k;names.add(b.name||'Untitled batch')}}));return {n,names:[...names]}}
+const inUse=(k,id)=>usage(k,id).n;
+function gearNote(kind,o){const u=usage(kind,o.id);let t='';
+ if(kind==='t'&&o.weight!=null&&o.withLid!=null&&o.withLid<=o.weight)t+='<span class="chg">The with-lid weight should be more than the no-lid weight.</span>';
+ if(u.n)t+=`Used on ${u.n} ${kind==='t'?'tray':'bag'}${u.n>1?'s':''} in ${esc(u.names.join(', '))}. If you change a weight, those batches update, and any bag whose label you already copied will say it changed.`;
+ return t}
+function refreshGearNotes(){const G=gear();G.trays.forEach(p=>set('gn-'+p.id,gearNote('t',p)));G.storage.forEach(x=>set('gn-'+x.id,gearNote('s',x)))}
+function renderGear(){
+ const G=gear();
+ const trays=G.trays.map(p=>`<div class="grow3">
+  <label class="f"><span>Name</span><input id="gt-${esc(p.id)}-name" data-gt="${esc(p.id)}" data-f="name" value="${esc(p.name)}" autocomplete="off"></label>
+  ${fld(`gt-${esc(p.id)}-weight`,'Empty tray, no lid',p.weight,`data-gt="${esc(p.id)}" data-f="weight"`)}
+  ${fld(`gt-${esc(p.id)}-withLid`,'Empty tray with lid',p.withLid,`data-gt="${esc(p.id)}" data-f="withLid"`)}
+  <button class="x" data-act="gDelT" data-id="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button><p class="small wide" id="gn-${esc(p.id)}">${gearNote('t',p)}</p></div>`).join('');
+ const stor=G.storage.map(s=>`<div class="grow3">
+  <label class="f"><span>Name</span><input id="gs-${esc(s.id)}-name" data-gs="${esc(s.id)}" data-f="name" value="${esc(s.name)}" autocomplete="off"></label>
+  ${fld(`gs-${esc(s.id)}-weight`,'Empty weight',s.weight,`data-gs="${esc(s.id)}" data-f="weight"`)}
+  <label class="f"><span>Oxygen absorber size (optional)</span><span class="in"><input id="gs-${esc(s.id)}-cc" inputmode="numeric" autocomplete="off" placeholder="0" data-gs="${esc(s.id)}" data-f="cc" value="${s.cc??''}"><i>cc</i></span></label>
+  <button class="x" data-act="gDelS" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">×</button><p class="small wide" id="gn-${esc(s.id)}">${gearNote('s',s)}</p></div>`).join('');
+ const back=S.lastBatch&&S.batches.find(x=>x.id===S.lastBatch);
+ app.innerHTML=`${back?`<div class="crumbs"><button class="link" data-act="open" data-b="${esc(back.id)}">← Back to ${esc(back.name||'your batch')}</button></div>`:''}<h1>My equipment</h1>
+ <p class="lead" style="font-size:18px;max-width:64ch;margin-top:10px">Weigh your trays and containers empty, once. After that, pick them from a list and the app subtracts their weight for you.</p>
+ <p class="msg ok" id="gsaved" style="max-width:64ch;min-height:96px">${S.gear?'Your equipment is saved. Changes save as you type.':'These are starting suggestions with no weights yet. Type your own weights; they save as you type. Rename or remove anything you don\'t have.'}</p>
+ <label class="f" style="max-width:260px;margin-top:16px"><span>My scale weighs in</span><select id="unit2">${[['g','grams'],['oz','ounces'],['lb','pounds']].map(([v,l])=>`<option value="${v}"${S.unit===v?' selected':''}>${l}</option>`).join('')}</select></label>
+ <section class="gsec"><h2>Trays</h2>
+ <p class="hint">Weigh each kind of tray empty twice: once with no lid, once with its lid on (include the liner if you always use one). In a batch, every before and after weight has a <b>No lid / Lid on</b> switch, and the app subtracts the matching empty weight. So you can weigh with the lid on going in and with no lid coming out, or any mix.</p>
+ ${trays}<button class="addt" data-act="gAddT">+ Add a tray type</button></section>
+ <section class="gsec"><h2>Bags and jars</h2>
+ <p class="hint">Weigh one of each empty (with an oxygen absorber inside, if you weigh bags that way). Then you can put a filled bag on the scale and the app works out the food weight. The oxygen absorber is the small packet you put in each bag; its size (in cc) is printed on the package. It only goes on the label.</p>
+ ${stor}<button class="addt" data-act="gAddS">+ Add a container</button></section>
+
+ <section class="gsec"><h2>Back up your batches</h2>
+ <p class="hint">${SITE?'Keeps a copy of everything (batches and equipment) in case you get a new phone or clear your browser. Tap <b>Save a backup</b> and choose Mail or Messages to send it to yourself, or Save to Files. Do this every so often.':'Keeps a copy of everything (batches and equipment) in case you get a new phone or clear your browser. Tap <b>Copy a backup</b>, then paste it into an email or text to yourself. The backup looks like computer code; that\'s normal. Do this every so often.'}</p>
+ <p class="small" id="lastbk">${bkText()}</p>
+ <div class="bfoot">${SITE?'<button class="pri" data-act="backupFile">Save a backup</button><button data-act="backup">Copy as text</button>':'<button class="pri" data-act="backup">Copy a backup</button>'}</div>
+ <details id="rsd" style="margin-top:14px"><summary class="sumbtn">Restore from a backup</summary>
+ ${SITE?'<p class="hint">Open the backup file you saved (from your email, Messages or Files). Nothing you already have is deleted.</p><label class="filebtn"><input type="file" id="rsf" accept=".txt,.json,text/plain,application/json">Open a backup file</label><p class="hint">Or paste a backup you copied as text, then tap Restore.</p>':'<p class="hint">Copy the whole backup message you saved and paste it here, then tap Restore. Nothing you already have is deleted.</p>'}
+ <textarea id="rs" rows="5" aria-label="Paste backup here"></textarea>
+ <div class="bfoot"><button data-act="restore">Restore</button></div></details></section>`;
+}
+
+/* ---------- routing ---------- */
+let pending=false;
+function route(){
+ const h=location.hash.slice(1),g=h==='guide';
+ $('#guide').hidden=!g;app.hidden=g;
+ ['#nav-guide','#nav-home','#nav-gear'].forEach(s=>$(s).removeAttribute('aria-current'));
+ $(g?'#nav-guide':h==='gear'?'#nav-gear':'#nav-home').setAttribute('aria-current','page');
+ if(g)return;
+ if(h==='gear')return renderGear();
+ if(h.startsWith('b-')){const b=cur();if(b){S.lastBatch=b.id;return renderBatch(b)}history.replaceState(null,'',' ');}
+ renderList();
+}
+function render(){const y=scrollY;route();scrollTo(0,y)}
+function softRender(){const a=document.activeElement;if(a&&app.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))pending=true;else render()}
+app.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!app.contains(document.activeElement)){pending=false;render()}},50));
+const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h;scrollTo(0,0)};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- toast & undo & copy ---------- */
+let undoSnap=null,tt;
+function toast(msg,canUndo){$('#toast-t').textContent=msg;$('#toast-u').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);
+ const hide=()=>{if($('#toast').contains(document.activeElement))tt=setTimeout(hide,2000);else $('#toast').classList.remove('on')};tt=setTimeout(hide,canUndo?10000:3000)}
+function snap(msg){undoSnap={b:JSON.parse(JSON.stringify(S.batches)),g:JSON.parse(JSON.stringify(S.gear??null)),msg}}
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied')}catch(e){$('#dlg-t').value=text;$('#dlg').showModal();$('#dlg-t').select()}}
+$('#dlg-c').addEventListener('click',()=>$('#dlg').close());
+
+/* ---------- events ---------- */
+function ctx(el){const b=cur();const sec=el.closest('[data-i]');const it=b&&sec?b.items.find(x=>x.id===sec.dataset.i):null;return {b,it}}
+app.addEventListener('input',e=>{
+ const el=e.target;
+ if(el.id==='q'){S.q=el.value;$('#blist').innerHTML=cards();saveLocal();return}
+ if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio')return;
+ if(el.dataset.gt||el.dataset.gs){
+  gearTouch();const G=S.gear,f=el.dataset.f;
+  const o=el.dataset.gt?G.trays.find(x=>x.id===el.dataset.gt):G.storage.find(x=>x.id===el.dataset.gs);if(!o)return;
+  if(f==='name')o.name=el.value;else if(f==='cc'){const n=parseInt(el.value,10);o.cc=isFinite(n)&&n>0?n:null}else o[f]=parse(el.value);
+  refreshGearNotes();$('#gsaved').textContent='Saved ✓ Changes save as you type. Rename or remove anything you don\'t have.';
+  return;
+ }
+ const {b,it}=ctx(el);if(!b)return;
+ if(el.dataset.bf){b[el.dataset.bf]=el.value;touch(b);if(el.id==='bd'){const y=+String(el.value).slice(0,4);$('#bd-warn').textContent=el.value&&(y<2000||y>2100)?'Check the year.':''}return}
+ if(!it)return;const f=el.dataset.f;
+ if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=parse(el.value);if(f==='tare'&&t.tare!=null)S.tare=t.tare}
+ else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;if(el.dataset.p){g.parts=g.parts||{};g.parts[el.dataset.p]=parse(el.value)}else if(f==='label')g.label=el.value;else g[f]=parse(el.value)}
+ else if(f==='name'){it.name=el.value;if(!it.food||it.foodAuto){const m=guessFood(el.value),sel=document.getElementById(`i-${it.id}-food`);it.food=m?m[0]:'';it.foodAuto=!!m;if(sel)sel.value=it.food}}
+ else if(f==='calc')it.calc=parse(el.value);
+ touch(b);refreshItem(it);refreshTotal(b);
+});
+app.addEventListener('change',e=>{
+ const el=e.target,box=el.type==='checkbox',rad=el.type==='radio';if(el.tagName!=='SELECT'&&!box&&!rad)return;
+ if(el.dataset.gt||el.dataset.gs)return;
+ const {b,it}=ctx(el);if(!b||!it)return;
+ const f=el.dataset.f,val=box?el.checked:rad?el.value==='1':el.value;let full=false;
+ if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=val;
+  if(f==='kind'){full=true;if(val==='custom'&&t.tare==null)t.tare=S.tare}
+  if(rad)full=true;
+  S.lastTray={kind:t.kind,lidB:!!t.lidB,lidA:!!t.lidA}}
+ else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;const old={st:g.storage??g.size,incl:g.incl};g[f]=val;
+  if(f==='storage'){delete g.size;S.lastStor=val;full=true;if(/^(Bag|Jar) \d+$/.test(g.label))g.label=g.label.replace(/^(Bag|Jar)/,isJar(val)?'Jar':'Bag');
+   const st=storP(old.st),oldCW=old.incl&&st&&st.weight!=null?st.weight:0,newCW=bagCW(g);
+   if(g.grams!=null&&g.mode!=='split')g.grams=Math.round((g.grams-oldCW+newCW)*10)/10}
+  if(f==='mode'&&val!=='split'&&g.grams==null){const sum=Object.values(g.parts||{}).reduce((a,v)=>a+(v||0),0);if(sum>0)g.grams=Math.round((sum+bagCW(g))*10)/10}
+  if(f==='mode'||f==='incl')full=true}
+ else{it[f]=val;if(f==='food')it.foodAuto=false}
+ touch(b);
+ if(full){render();document.getElementById(el.id)?.focus()}else{refreshItem(it);refreshTotal(b)}
+});
+function setUnit(v){$('#unit').value=v;S.unit=v;saveLocal();if(plG!=null)$('#pl-wet').value=inVal(plG);document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit]);plan();render()}
+app.addEventListener('change',e=>{if(e.target.id==='unit2')setUnit(e.target.value)});
+$('#unit').addEventListener('change',e=>{S.unit=e.target.value;saveLocal();if(plG!=null)$('#pl-wet').value=inVal(plG);document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit]);plan();render()});
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const act=a.dataset.act;
+ if(a.tagName==='A')e.preventDefault();
+ if(act==='home')return go('');
+ if(act==='guide')return go('guide');
+ if(act==='open'){S.q='';const ob=S.batches.find(x=>x.id===a.dataset.b);ob?.items.forEach(it=>{const c=ic(it);it.trays.forEach(t=>{if(t.c==null&&c.T[t.id].ok)t.c=true});it.bags.forEach(g=>{if(g.c==null&&c.B[g.id].ok)g.c=true})});return go('b-'+a.dataset.b)}
+ if(act==='newBatch'||act==='example'){const b=act==='example'?example():newBatch();S.batches.push(b);touch(b);go('b-'+b.id);if(act==='newBatch')setTimeout(()=>$('#bn')?.focus(),60);return}
+ if(act==='gear')return go('gear');
+ if(act==='gotoRestore'){go('gear');return setTimeout(()=>{const d=$('#rsd');if(d){d.open=true;d.scrollIntoView({block:'center'});$('#rs').focus()}},80)}
+ if(act==='backupFile'){const t=backupText(),name='freeze-dry-backup-'+today()+'.txt',f=new File([t],name,{type:'text/plain'});
+  const done=()=>{S.lastBackup=Date.now();saveLocal();set('lastbk',bkText());toast('Backup saved.')};
+  if(navigator.canShare?.({files:[f]})){navigator.share({files:[f],title:'Freeze dry log backup'}).then(done,e=>{if(e?.name!=='AbortError')dl()});return}
+  function dl(){const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done()}
+  dl();return}
+ if(act==='backup'){const data={app:'freeze-dry-log',v:1,at:Date.now(),unit:S.unit,gear:S.gear,batches:S.batches.filter(b=>!b.example).map(clean)};S.lastBackup=Date.now();saveLocal();setTimeout(()=>{if(!location.hash||location.hash==='#')render();else if(location.hash==='#gear')set('lastbk',bkText())},0);return copy(backupText(data),'Backup copied. Paste it into an email or text to yourself.')}
+ if(act==='restore'){let d;try{const v=$('#rs').value;d=JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1))}catch(e){return toast('That doesn\'t look like a backup. Paste the whole thing.')}
+  if(!d||d.app!=='freeze-dry-log'||!Array.isArray(d.batches))return toast('That doesn\'t look like a backup from this app.');
+  let n=0;d.batches.forEach(r=>{if(!r||!r.id||!Array.isArray(r.items))return;const i=S.batches.findIndex(x=>x.id===r.id);
+   if(i<0){S.batches.push(r);n++}else if((r.updatedAt||0)>(S.batches[i].updatedAt||0)){S.batches[i]=r;n++}
+   S.del=S.del.filter(x=>x!==r.id);touch(S.batches.find(x=>x.id===r.id))});
+  if(d.gear&&(!S.gear||(d.gear.updatedAt||0)>(S.gear.updatedAt||0))){S.gear=d.gear;gearTouch()}
+  if(d.unit&&U[d.unit])S.unit=d.unit;saveLocal();$('#rs').value='';toast(`Restored ${n} batch${n===1?'':'es'}${d.at?' from your backup of '+new Date(d.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}.`);S.lastBackup=Math.max(S.lastBackup||0,d.at||0);return setUnit(S.unit)}
+ if(act==='undo'){if(!undoSnap)return;const ids=new Set(undoSnap.b.map(x=>x.id));S.batches=undoSnap.b;S.del=S.del.filter(id=>!ids.has(id));S.batches.forEach(touch);
+  if(JSON.stringify(undoSnap.g)!==JSON.stringify(S.gear??null)&&undoSnap.g){S.gear=undoSnap.g;gearTouch()}
+  undoSnap=null;$('#toast').classList.remove('on');return render()}
+ if(act==='gAddT'||act==='gAddS'){gearTouch();if(act==='gAddT')S.gear.trays.push({id:nid(),name:'Tray '+(S.gear.trays.length+1),weight:null,withLid:null});else S.gear.storage.push({id:nid(),name:'New container',weight:null,cc:null});render();
+  const r=[...app.querySelectorAll(act==='gAddT'?'input[data-gt][data-f=name]':'input[data-gs][data-f=name]')].pop();r?.focus();r?.select();return}
+ if(act==='gDelT'||act==='gDelS'){const id=a.dataset.id,t=act==='gDelT',n=inUse(t?'t':'s',id);
+  if(n){const u=usage(t?'t':'s',id);toast(`Can't remove: used on ${n} ${t?'tray':'bag'}${n>1?'s':''} in ${u.names.join(', ')}. Rename it instead.`);return}
+  snap();gearTouch();if(t)S.gear.trays=S.gear.trays.filter(x=>x.id!==id);else S.gear.storage=S.gear.storage.filter(x=>x.id!==id);toast('Removed',true);return render()}
+ if(/^del(Bag|Tray|Item)$/.test(act)&&a.dataset.armed!=='1'){a.dataset.armed='1';const was=a.innerHTML,wl=a.getAttribute('aria-label');a.classList.add('armed');a.textContent='Remove?';a.setAttribute('aria-label','Tap again to remove');
+  setTimeout(()=>{if(a.isConnected){a.dataset.armed='';a.classList.remove('armed');a.innerHTML=was;a.setAttribute('aria-label',wl)}},3000);return}
+ if(act==='tab'){const b=cur();if(!b)return;TAB[b.id]=a.dataset.v;route();const t=$('#tab-'+a.dataset.v);t?.focus({preventScroll:true});const y=$('.tabs').getBoundingClientRect().top+scrollY-80;if(scrollY>y)scrollTo(0,y);return}
+ if(act==='tog'||act==='foldAll'){const {b,it}=ctx(a);if(!b)return;
+  if(act==='tog'){const o=a.dataset.t?it.trays.find(x=>x.id===a.dataset.t):it.bags.find(x=>x.id===a.dataset.g);if(!o)return;o.c=!o.c;saveLocal();render();
+   const id=a.dataset.t?(o.c?null:`t-${o.id}-before`):(o.c?null:`g-${o.id}-label`);const btn=app.querySelector(`[data-act=tog][data-${a.dataset.t?'t':'g'}="${o.id}"]`);btn?.focus({preventScroll:true});return}
+  const v=a.dataset.v==='1';(a.dataset.k==='t'?it.trays:it.bags).forEach(o=>o.c=v);saveLocal();return render()}
+ const {b,it}=ctx(a);if(!b)return;
+ const g=it&&a.dataset.g?it.bags.find(x=>x.id===a.dataset.g):null;let fx=null;
+ switch(act){
+  case 'addItem':{const ni=newItem();b.items.push(ni);fx=`i-${ni.id}-name`;break}
+  case 'delItem':snap();b.items=b.items.filter(x=>x!==it);toast('Food removed',true);fx='toast-u';break;
+  case 'addTray':{const t=newTray();const last=it.trays[it.trays.length-1];if(last){if(last.tare!=null)t.tare=last.tare;t.kind=last.kind||'custom';t.lidB=!!last.lidB;t.lidA=!!last.lidA}{const c=ic(it);it.trays.forEach(x=>{if(c.T[x.id].ok)x.c=true})}it.trays.push(t);fx=`t-${t.id}-before`;break}
+  case 'delTray':snap();it.trays=it.trays.filter(x=>x.id!==a.dataset.t);it.bags.forEach(x=>{if(x.parts)delete x.parts[a.dataset.t]});toast('Tray removed',true);fx='toast-u';break;
+  case 'addBag':{const prev=it.bags[it.bags.length-1];const nb=newBag(it.bags.length+1);if(prev){nb.storage=prev.storage??prev.size??'';nb.incl=prev.incl!==false}{const c=ic(it);it.bags.forEach(x=>{if(c.B[x.id].ok)x.c=true})}it.bags.push(nb);fx=`g-${nb.id}-grams`;break}
+  case 'delBag':snap();it.bags=it.bags.filter(x=>x!==g);toast('Bag removed',true);fx='toast-u';break;
+  case 'rest':{const c=ic(it);if(!c.D){toast('Weigh the trays first');return}const v=Math.max(0,Math.max(0,bagFood(g))+c.left)+bagCW(g);g.grams=v;fx=`g-${g.id}-grams`;break}
+  case 'copyLabel':{const c=ic(it);if(c.B[g.id].ok){g.copied=c.B[g.id].water;touch(b);refreshItem(it)}return copy(labelText(b,it,g,c),'Label copied')}
+  case 'copyLabels':b.items.forEach(it=>{const c=ic(it);it.bags.forEach(g=>{if(c.B[g.id].ok)g.copied=c.B[g.id].water});refreshItem(it)});touch(b);return copy(allLabels(b)||'No bags yet.','All labels copied');
+  case 'copySum':return copy(summary(b),'Summary copied');
+  case 'delBatch':snap();S.batches=S.batches.filter(x=>x!==b);S.del.push(b.id);saveLocal();remove(b.id);toast('Batch deleted',true);go('');return setTimeout(()=>$('#toast-u').focus(),60);
+  default:return;
+ }
+ touch(b);render();
+ if(fx){const f=document.getElementById(fx);f?.focus();if(f&&fx!=='toast-u')f.scrollIntoView({block:'center'})}
+});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undoSnap&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.preventDefault();$('#toast-u').click()}});
+
+/* ---------- guide ---------- */
+$('#pl-food').innerHTML='<option value="">Choose a food</option>'+FOODS.map(f=>`<option value="${f[0]}">${esc(f[1])}</option>`).join('');
+$('#ftab').innerHTML=FOODS.slice().sort((a,b)=>b[2]-a[2]).map(f=>`<div class="frow"><span>${esc(f[1])}</span><span class="t"><b style="width:${f[2]}%"></b></span><span>${f[2]}%</span></div>`).join('');
+$('#abs').innerHTML=ABS.map(s=>`<span>${s[0]}</span><b>${s[1]} cc</b>`).join('');
+let plG=null;
+function plan(){const f=FM[$('#pl-food').value],g=plG,o=$('#pl-out');
+ if(!f||!g){o.textContent='Pick a food and enter a weight.';return}
+ const wat=g*f[2]/100;o.innerHTML=`About <strong>${esc(cups(wat))}</strong> of water will come out (${esc(w(wat))}), leaving about <strong>${esc(w(g-wat))}</strong> of dry food.`}
+$('#pl-food').addEventListener('change',plan);$('#pl-wet').addEventListener('input',e=>{plG=parse(e.target.value);plan()});
+
+/* ---------- sync ---------- */
+const syncEl=$('#sync');
+function setSync(s){syncEl.textContent={cloud:'Saved to your account, so your batches follow you to other devices.',device:'Saved on this device. To keep a copy, use Back up in My equipment (bottom of that page).',slow:'Still connecting to your account. Your changes are saved on this device meanwhile.',error:'Saved on this device. To keep a copy, use Back up in My equipment.'}[s]||s}
+let col=null;const timers={},chain={};
+const clean=b=>{const o=JSON.parse(JSON.stringify(b));delete o._s;o.kind='batch';return o};
+function queue(b){if(!col)return;clearTimeout(timers[b.id]);timers[b.id]=setTimeout(()=>write(b.id),700)}
+function write(id){const b=S.batches.find(x=>x.id===id);if(!b||!col)return;const data=clean(b);
+ chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).set(data)).then(()=>{b._s=true;saveLocal();setSync('cloud')}).catch(()=>setSync('error'))}
+function remove(id){if(!col)return;clearTimeout(timers[id]);chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).delete()).then(()=>{S.del=S.del.filter(x=>x!==id);saveLocal()}).catch(()=>{})}
+let gT;
+function queueGear(){if(!col||!S.gear)return;clearTimeout(gT);gT=setTimeout(()=>{const data={...JSON.parse(JSON.stringify(S.gear)),kind:'gear',id:'equipment'};
+ chain.equipment=(chain.equipment||Promise.resolve()).then(()=>col.doc('equipment').set(data)).then(()=>setSync('cloud')).catch(()=>setSync('error'))},700)}
+function onRemote(s){
+ const cache=!!s.metadata?.fromCache,R=new Map();let RG=null;
+ s.docs.forEach(d=>{const x=d.data();if(x&&x.kind==='batch'&&x.id)R.set(x.id,x);else if(x&&x.kind==='gear')RG=x});
+ let gch=false;
+ if(RG){if((RG.updatedAt||0)>(S.gear?.updatedAt||0)&&Date.now()-gearEdit>3000){const g=JSON.parse(JSON.stringify(RG));delete g.kind;delete g.id;S.gear=g;gch=true}
+  else if(S.gear&&(S.gear.updatedAt||0)>(RG.updatedAt||0))queueGear()}
+ else if(S.gear&&!cache)queueGear();
+ S.del.forEach(id=>{if(R.has(id)&&!cache)remove(id);R.delete(id)});
+ let changed=gch;const out=[];
+ for(const b of S.batches){const r=R.get(b.id);
+  if(r){R.delete(b.id);
+   if((r.updatedAt||0)>(b.updatedAt||0)&&Date.now()-(lastEdit[b.id]||0)>3000){out.push({...JSON.parse(JSON.stringify(r)),_s:true});changed=true}
+   else{b._s=true;out.push(b);if((b.updatedAt||0)>(r.updatedAt||0))queue(b)}}
+  else if(b._s&&!cache){changed=true}
+  else{out.push(b);if(!cache)queue(b)}
+ }
+ R.forEach(r=>{out.push({...JSON.parse(JSON.stringify(r)),_s:true});changed=true});
+ S.batches=out;saveLocal();if(!cache)setSync('cloud');
+ if(changed)softRender();
+}
+async function connect(){
+ if(!window.claude?.use){setSync('device');return}
+ setSync('Connecting to your account…');
+ const slow=setTimeout(()=>setSync('slow'),10000);
+ try{
+  const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user){clearTimeout(slow);setSync('device');return}
+  const id=await user.id();
+  col=db.collection('data/users/'+id);
+  col.onSnapshot(s=>{clearTimeout(slow);onRemote(s)},()=>{clearTimeout(slow);setSync('error')});
+ }catch(e){clearTimeout(slow);setSync('device')}
+}
+
+addEventListener('claude:export',e=>{const b=cur();if(b)e.detail.setRows('#app',b.items.flatMap(it=>{const c=ic(it);return it.bags.map(g=>({Food:it.name,Bag:g.label,'Dry food':w(c.B[g.id].dry),'Water to add':c.B[g.id].ok?cups(c.B[g.id].water)+' ('+wsub(c.B[g.id].water)+')':''}))}))});
+
+/* ---------- boot ---------- */
+function start(d){
+ loadLocal();
+ if(!S.batches.length&&Array.isArray(d?.b))S.batches=d.b;
+ $('#unit').value=S.unit;document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit]);
+ window.claude?.hot?.snapshot?.(()=>({b:S.batches}));
+ document.addEventListener('change',e=>{if(e.target.id!=='rsf'||!e.target.files[0])return;e.target.files[0].text().then(t=>{$('#rs').value=t;document.querySelector('[data-act=restore]').click();e.target.value=''})});
+ if(SITE){
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.storage?.persist?.().catch(()=>{});
+ }
+ route();connect();
+}
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+window.__fd={tc,ic,cups,S};
+}
+</script>
+</body>
+</html>
