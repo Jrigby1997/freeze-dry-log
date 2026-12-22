@@ -190,6 +190,23 @@ button.armed{background:var(--warn);border-color:var(--warn);color:#fff;width:au
 .bmeta .grow{grid-column:1/-1}
 .bwt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-items:end}
 .bwater{display:flex;flex-direction:column;gap:2px}
+.absb{font-size:13px;color:var(--mut);font-weight:600;margin-top:4px}
+.dchk:empty{display:none}.dchk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end}
+.dchk .f{max-width:220px}
+.dchk .res{flex:1 1 260px}.dchk .res .msg{margin:0}
+.run{margin-top:22px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px}
+.run summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rung{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:6px}
+.rung>div{display:flex;gap:8px;align-items:end}.rung .f{flex:1}
+@media(max-width:600px){.rung{grid-template-columns:1fr}}
+.oil{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px}
+.oil .bt2{display:flex;gap:8px;flex-wrap:wrap}
+.pgrp{margin-top:22px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow small{display:block;color:var(--mut);font-size:14px}
+.prow .w{color:var(--wat);font-weight:700}
+@media(max-width:560px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .w{grid-column:1;grid-row:2}}
+.lacts{display:flex;gap:8px;flex-wrap:wrap}
 .bwater>span{font-size:13px;font-weight:600;color:var(--mut)}
 .bwater .big{font-size:22px;font-weight:800;color:var(--wat);line-height:1.15}
 .bwater .sub{font-size:14px;color:var(--mut)}
@@ -471,6 +488,19 @@ const isJar=id=>/jar/i.test(storP(id)?.name||'');
 const newBag=n=>({id:nid(),label:(isJar(defStor())?'Jar ':'Bag ')+n,storage:defStor(),incl:true,mode:'mix',grams:null,parts:{}});
 let gearEdit=0;
 function gearTouch(){if(!S.gear)S.gear=JSON.parse(JSON.stringify(DEF_GEAR));S.gear.updatedAt=Date.now();gearEdit=Date.now();queueMicrotask(()=>{saveLocal();queueGear()})}
+const nowLocal=()=>{const d=new Date();return today()+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function runMin(b){if(!b.start||!b.end)return null;const m=(new Date(b.end)-new Date(b.start))/60000;return isFinite(m)?m:null}
+function hm(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' min':''):r+' min'}
+const fdt=s=>s?new Date(s).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+function ago(ds){if(!ds)return '';const [y,m,d]=ds.split('-').map(Number);const n=Math.round((new Date(new Date().toDateString())-new Date(y,m-1,d))/864e5);
+ if(n<=0)return 'today';if(n<14)return n+' day'+(n===1?'':'s')+' ago';if(n<60)return Math.round(n/7)+' weeks ago';if(n<730)return Math.round(n/30.4)+' months ago';return Math.round(n/365)+' years ago'}
+// oil pump reminders: count real batches that ran (a tray has its after weight) since the last change
+const ran=()=>S.batches.filter(b=>!b.example&&b.items.some(it=>ic(it).n>0)).map(b=>b.id);
+function pump(){return gear().pump||{}}
+function oilState(){const p=pump();if(p.type!=='oil')return null;const r=ran(),seen=new Set(p.seen||[]),fseen=new Set(p.fseen||p.seen||[]);
+ const since=r.filter(id=>!seen.has(id)).length,fsince=r.filter(id=>!fseen.has(id)).length;
+ const due=p.every>0&&since>=p.every,fdue=!due&&p.filter>0&&fsince>=p.filter;
+ return {p,since,fsince,due,fdue,show:(due||fdue)&&(p.snooze==null||since>p.snooze)}}
 const newItem=()=>({id:nid(),name:'',food:'',trays:[newTray()],bags:[],calc:null});
 function newBatch(){return {id:nid(),kind:'batch',name:'',date:today(),notes:'',items:[newItem()],updatedAt:Date.now()}}
 const lastEdit={};
@@ -486,7 +516,7 @@ function cards(){
  return rows.map(b=>{const s=bstats(b);const foods=b.items.map(i=>i.name||'Unnamed food').join(', ');
   return `<button class="bcard" data-act="open" data-b="${esc(b.id)}"><strong>${esc(b.name||b.items.map(i=>i.name).filter(Boolean).join(', ')||'Untitled batch')}</strong><span class="d">${esc(fdate(b.date))}</span>
   <div class="foods">${esc(foods)}</div>
-  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span></div></button>`}).join('');
+  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span>${runMin(b)>0?`<span>${hm(runMin(b))} run</span>`:''}</div></button>`}).join('');
 }
 const TRAYART=`<svg viewBox="0 0 400 300" role="img" aria-label="A freeze dryer tray of sliced strawberries with water drops lifting off">
  <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f7"/><stop offset="1" stop-color="#b9c9d6"/></linearGradient></defs>
@@ -508,7 +538,10 @@ function renderList(){
  }
  const unb=S.batches.filter(b=>!b.example&&(b.updatedAt||0)>(S.lastBackup||0));
  const nudge=unb.length?`<div class="msg warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px"><span>${unb.length===1?esc(unb[0].name||unb[0].items.map(i=>i.name).filter(Boolean).join(', ')||'A batch')+' isn\'t':unb.length+' batches aren\'t'} in a backup yet.</span><button class="pri" data-act="backup">Back up now</button></div>`:'';
- app.innerHTML=nudge+`<div class="lhead"><h1>Your batches</h1><button class="pri" data-act="newBatch">New batch</button></div>
+ const o=oilState();
+ const oil=o&&o.show?`<div class="msg warn oil"><span>${o.due?`<b>Time to change the pump oil.</b> ${o.since} batch${o.since===1?'':'es'} since the last change.`:`<b>Time to filter the pump oil.</b> ${o.fsince} batch${o.fsince===1?'':'es'} since you last filtered it.`}</span><span class="bt2"><button class="pri" data-act="${o.due?'oilDone':'filterDone'}">${o.due?'I changed it':'I filtered it'}</button><button data-act="oilLater">Later</button></span></div>`:'';
+ const nb=pantryRows().filter(r=>!r.g.used).length;
+ app.innerHTML=oil+nudge+`<div class="lhead"><h1>Your batches</h1><div class="lacts">${nb?`<button data-act="pantry">Pantry (${nb})</button>`:''}<button class="pri" data-act="newBatch">New batch</button></div></div>
  <input id="q" type="search" placeholder="Search batches and foods" aria-label="Search batches" value="${esc(S.q)}">
  <div id="blist">${cards()}</div>`;
 }
@@ -532,6 +565,7 @@ function trayItemHTML(it,ix){
   <div class="out ow"><span>Water removed</span><output id="o-${t.id}-w"></output></div>
   <div class="out od"><span>Dry food</span><output id="o-${t.id}-d"></output></div>
   <button class="x" data-act="delTray" data-t="${t.id}" aria-label="Remove tray ${i+1}">×</button>
+  <div class="dchk" id="dw-${t.id}">${t.chkOpen||t.check!=null?`${fld(`t-${t.id}-check`,'Weighed again (same lid as after)',t.check,`data-t="${t.id}" data-f="check"`)}<div class="res" id="dc-${t.id}"></div>`:''}</div>
  </div>`}).join('');
  const anyOpen=it.trays.some(t=>!t.c);
  return `<section class="item" data-i="${it.id}">
@@ -567,7 +601,7 @@ function bagItemHTML(it,ix){
     <label class="f"><span>Food comes from</span><select id="g-${g.id}-mode" data-g="${g.id}" data-f="mode"><option value="mix"${g.mode!=='split'?' selected':''}>All trays, mixed</option><option value="split"${g.mode==='split'?' selected':''}>Specific trays</option></select></label>
    </div>
    <div class="bwt">${wt}</div>
-   <div><div class="bwater"><span>Water to add back</span><output id="o-${g.id}-c" class="big"></output><output id="o-${g.id}-m" class="sub"></output></div>
+   <div><div class="bwater"><span>Water to add back</span><output id="o-${g.id}-c" class="big"></output><output id="o-${g.id}-m" class="sub"></output>${s&&s.cc?`<span class="absb">Oxygen absorber: ${s.cc} cc</span>`:''}</div>
    <div class="bact"><button class="sm" data-act="copyLabel" data-g="${g.id}">Copy label</button><button class="x" data-act="delBag" data-g="${g.id}" aria-label="Remove ${esc(g.label)}">×</button></div></div>
   </div>`}).join('');
  const anyOpen=it.bags.some(g=>!g.c);
@@ -597,8 +631,12 @@ function renderBatch(b){
  const body=tab==='trays'?`<div class="btotal" id="btotal"></div>
  ${b.items.map(trayItemHTML).join('')}
  <div class="addrow"><button data-act="addItem">+ Add another food</button></div>
+ <details class="run"${b.start||b.end?' open':''}><summary>Dryer run time (optional)</summary>
+  <div class="rung"><div><label class="f"><span>Started</span><input type="datetime-local" id="run-start" data-bf="start" value="${esc(b.start||'')}"></label><button class="sm" data-act="now" data-v="start">Now</button></div>
+  <div><label class="f"><span>Finished</span><input type="datetime-local" id="run-end" data-bf="end" value="${esc(b.end||'')}"></label><button class="sm" data-act="now" data-v="end">Now</button></div></div>
+  <p class="small" id="runout" style="margin-top:10px"></p></details>
  <div class="nextrow"><button class="pri big" data-act="tab" data-v="bags">Next: bags and jars →</button></div>
- <label class="f"><span>Notes</span><textarea id="bnotes" data-bf="notes" rows="3" placeholder="Dryer settings, run time, how it turned out">${esc(b.notes)}</textarea></label>`
+ <label class="f"><span>Notes</span><textarea id="bnotes" data-bf="notes" rows="3" placeholder="Dryer settings, how it turned out">${esc(b.notes)}</textarea></label>`
  :`<section class="tsum" aria-label="From your trays"><div class="shead"><h3>From your trays</h3><button class="link" data-act="tab" data-v="trays">Edit trays</button></div>
   <div class="tsg"><span class="th">Food</span><span class="th">Dry food</span><span class="th">Water removed</span><span class="th">Water per 1 ${UL[un()]} food</span>
   ${b.items.map(it=>`<div class="tsr" id="ts-${it.id}"></div>`).join('')}</div></section>
@@ -609,8 +647,17 @@ function renderBatch(b){
   <label class="f"><span>Date</span><input id="bd" type="date" data-bf="date" value="${esc(b.date)}"><small id="bd-warn" class="chg"></small></label>
  </div>
  ${tabs}<div role="tabpanel" aria-labelledby="tab-${tab}">${body}</div>${foot}`;
- b.items.forEach(refreshItem);refreshTotal(b);
+ b.items.forEach(refreshItem);refreshTotal(b);refreshRun(b);
 }
+function refreshRun(b){const el=$('#runout');if(!el)return;const m=runMin(b);let t='';
+ if(m!=null&&m<=0)t='<span class="chg">Finished is before Started. Check the times.</span>';
+ else if(m!=null)t='<b>Ran '+esc(hm(m))+'.</b>';
+ else t='Tap <b>Now</b> when you start the dryer and again when it finishes.';
+ const keys=new Set(b.items.map(it=>it.food||(it.name||'').toLowerCase().trim()).filter(Boolean));
+ for(const k of keys){const past=S.batches.filter(x=>x!==b&&!x.example&&runMin(x)>0&&x.items.some(it=>(it.food||(it.name||'').toLowerCase().trim())===k));
+  if(past.length){const avg=past.reduce((a,x)=>a+runMin(x),0)/past.length,it=b.items.find(it=>(it.food||(it.name||'').toLowerCase().trim())===k);
+   t+=' Your other '+esc((FM[k]?.[1]||it.name||k).toLowerCase())+' run'+(past.length>1?'s':'')+' took '+(past.length>1?'about ':'')+esc(hm(avg))+(past.length>1?' on average ('+past.length+' batches)':'')+'.';break}}
+ el.innerHTML=t}
 function refreshTotal(b){
  const el=$('#btotal');if(!el)return;let W=0,D=0,n=0,bags=0;
  b.items.forEach(it=>{const c=ic(it);W+=c.W;D+=c.D;n+=c.n;bags+=it.bags.length});
@@ -623,7 +670,13 @@ function refreshItem(it){
   const ask='<b class="askt">Was the lid on when you weighed?</b>';
   set(`e-${t.id}-b`,t.lidB===null?ask:k.tb!=null?'Takes off '+esc(w(k.tb))+' of tray':'');set(`e-${t.id}-a`,t.lidA===null?ask:k.ta!=null?'Takes off '+esc(w(k.ta))+' of tray':'');
   if(x.ok){set(`o-${t.id}-w`,`<span class="w">${esc(w(x.water))}</span><small>${esc(cups(x.water))}</small>`);set(`o-${t.id}-d`,`<span>${esc(w(x.dry))}</span><small>${Math.round(x.pct*100)}% was water</small>`)}
-  else{set(`o-${t.id}-w`,x.err?`<span class="err">${esc(x.err)}</span>`+(x.gear?'<button class="link" data-act="gear" style="min-height:32px;text-align:left">Open My equipment</button>':''):'<small>–</small>');set(`o-${t.id}-d`,'<small>–</small>')}
+  if(t.check!=null&&t.after!=null){const diff=t.after-t.check,tol=Math.max(1.5,(x.dry||0)*0.003);
+   set('dc-'+t.id,diff>tol?`<div class="msg warn">It lost ${esc(w(diff))} more, so it wasn't fully dry. Give it more dry time, then weigh again. <button class="link" data-act="useChk" data-t="${t.id}">Use ${esc(w(t.check))} as the after weight</button></div>`
+    :diff<-tol?`<div class="msg warn">It's ${esc(w(-diff))} heavier. Was the lid the same as your after weight? Dry food also pulls water from the air, so pack it soon.</div>`
+    :'<div class="msg ok">Same weight as before. It\'s dry ✓ Ready to pack.</div>')}
+  else set('dc-'+t.id,'');
+  if(!t.chkOpen&&t.check==null)set('dw-'+t.id,x.ok?`<button class="link" data-act="chk" data-t="${t.id}" style="padding:0">Not sure it's dry? Weigh it again after more time</button>`:'');
+  if(!x.ok){set(`o-${t.id}-w`,x.err?`<span class="err">${esc(x.err)}</span>`+(x.gear?'<button class="link" data-act="gear" style="min-height:32px;text-align:left">Open My equipment</button>':''):'<small>–</small>');set(`o-${t.id}-d`,'<small>–</small>')}
  });
  it.bags.forEach(g=>{const x=c.B[g.id];
   const tol=Math.max(1,c.D*0.005),overT=g.mode==='split'&&it.trays.some(t=>g.parts?.[t.id]&&c.T[t.id].ok&&(c.used[t.id]||0)>c.T[t.id].dry+tol);
@@ -633,8 +686,8 @@ function refreshItem(it){
   if(x.ok){set(`o-${g.id}-c`,esc(cups(x.water)));set(`o-${g.id}-m`,esc(wsub(x.water))+'<br>for '+esc(w(x.dry))+' of food'+chg+prov)}
   else{set(`o-${g.id}-c`,'–');set(`o-${g.id}-m`,x.neg?'That is less than the empty container weighs.':x.dry>0?'Finish the tray weights on the Trays tab':'Enter the weight above')}
  });
- it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry`:'<span class="err">Not finished, tap to open</span>')});
- it.bags.forEach(g=>{const x=c.B[g.id],st=bagStor(g);set(`m-${g.id}`,x.ok?`${st?esc(st.name)+' · ':''}${esc(w(x.dry))} food · <span class="w">add ${esc(cups(x.water))}</span>`:'<span class="err">Not finished, tap to open</span>')});
+ it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry${t.check!=null&&Math.abs(t.after-t.check)<=Math.max(1.5,x.dry*0.003)?' · dry ✓':''}`:'<span class="err">Not finished, tap to open</span>')});
+ it.bags.forEach(g=>{const x=c.B[g.id],st=bagStor(g);set(`m-${g.id}`,x.ok?`${st?esc(st.name)+' · ':''}${esc(w(x.dry))} food · <span class="w">add ${esc(cups(x.water))}</span>${g.used?' · used':''}`:'<span class="err">Not finished, tap to open</span>')});
  const bad=it.trays.map((t,i)=>c.T[t.id].ok?0:i+1).filter(Boolean);
  set('ts-'+it.id,`<b>${esc(it.name||'Unnamed food')}</b><span>${c.D?esc(w(c.D)):'–'}<small>${c.n} of ${it.trays.length} tray${it.trays.length===1?'':'s'}</small></span><span class="w">${c.W?esc(w(c.W)):'–'}${c.W?'<small>'+esc(cups(c.W))+'</small>':''}</span><span>${c.ratio!=null?num(c.ratio,1)+' '+UL[un()]:'–'}</span>${bad.length?`<em class="err">Tray ${bad.join(', ')} not finished. <button class="link" data-act="tab" data-v="trays">Go to trays</button></em>`:''}`);
  set('br-'+it.id,c.ratio!=null?`Each 1 ${UL[un()]} of dry food gets ${num(c.ratio,1)} ${UL[un()]} of water.`:'Weigh the trays for this food first.');
@@ -696,11 +749,12 @@ function allLabels(b){return b.items.flatMap(it=>{const c=ic(it);return it.bags.
 function summary(b){
  const L=[(b.name||'Untitled batch')+' — '+fdate(b.date)];
  b.items.forEach(it=>{const c=ic(it);L.push('',it.name||'Unnamed food');
-  it.trays.forEach((t,i)=>{const x=c.T[t.id];const lid=v=>v?'lid on':'no lid';const tn=t.kind&&t.kind!=='custom'?trayP(t.kind)?.name:'';L.push(`  Tray ${i+1}${tn?' ('+tn+')':''}: `+(x.ok?`${w(t.before)} before (${lid(t.lidB)}, tray ${w(x.tb)}), ${w(t.after)} after (${lid(t.lidA)}, tray ${w(x.ta)}) = ${w(x.water)} water removed, ${w(x.dry)} dry food`:'not finished'))});
+  it.trays.forEach((t,i)=>{const x=c.T[t.id];const lid=v=>v?'lid on':'no lid';const tn=t.kind&&t.kind!=='custom'?trayP(t.kind)?.name:'';L.push(`  Tray ${i+1}${tn?' ('+tn+')':''}: `+(x.ok?`${w(t.before)} before (${lid(t.lidB)}, tray ${w(x.tb)}), ${w(t.after)} after (${lid(t.lidA)}, tray ${w(x.ta)}) = ${w(x.water)} water removed, ${w(x.dry)} dry food`+(t.check!=null&&Math.abs(t.after-t.check)<=Math.max(1.5,x.dry*0.003)?', checked dry':''):'not finished'))});
   if(c.n)L.push(`  Total: ${w(c.W)} water removed (${cups(c.W)}), ${w(c.D)} dry food, ${num(c.ratio,1)} : 1 water to food`);
   it.bags.forEach(g=>{const x=c.B[g.id],s=bagStor(g);const ps=it.trays.map((t,i)=>g.parts?.[t.id]?[i+1,g.parts[t.id]]:null).filter(Boolean);const from=g.mode!=='split'||!ps.length?'':ps.length===1?' from tray '+ps[0][0]:' from '+ps.map(([n,v])=>`tray ${n} (${w(v)})`).join(' + ');L.push(`  ${g.label}${s?' ('+s.name+')':''}: ${w(x.dry)} food${from} → add `+(x.ok?`${cups(x.water)} (${wsub(x.water)})`:'unfinished'))});
   if(c.n&&c.left>Math.max(1,c.D*0.005))L.push(`  Not packed yet: ${w(c.left)} of dry food`);
  });
+ const rm=runMin(b);if(rm>0)L.push('','Dryer run: '+fdt(b.start)+' to '+fdt(b.end)+' ('+hm(rm)+')');
  if(b.notes)L.push('','Notes: '+b.notes);
  return L.join('\n');
 }
@@ -756,6 +810,8 @@ function renderGear(){
  <p class="hint">Weigh one of each empty (with an oxygen absorber inside, if you weigh bags that way). Then you can put a filled bag on the scale and the app works out the food weight. The oxygen absorber is the small packet you put in each bag; its size (in cc) is printed on the package. It only goes on the label.</p>
  ${stor}<button class="addt" data-act="gAddS">+ Add a container</button></section>
 
+ <section class="gsec"><h2>Vacuum pump</h2>${pumpHTML()}</section>
+
  <section class="gsec"><h2>Back up your batches</h2>
  <p class="hint">${SITE?'Keeps a copy of everything (batches and equipment) in case you get a new phone or clear your browser. Tap <b>Save a backup</b> and choose Mail or Messages to send it to yourself, or Save to Files. Do this every so often.':'Keeps a copy of everything (batches and equipment) in case you get a new phone or clear your browser. Tap <b>Copy a backup</b>, then paste it into an email or text to yourself. The backup looks like computer code; that\'s normal. Do this every so often.'}</p>
  <p class="small" id="lastbk">${bkText()}</p>
@@ -766,6 +822,31 @@ function renderGear(){
  <div class="bfoot"><button data-act="restore">Restore</button></div></details></section>`;
 }
 
+function pumpHTML(){const p=pump(),o=oilState();
+ let h=`<p class="hint">If your pump uses oil, the app counts your batches and reminds you on the Batches page when it's time to change or filter the oil. Check your pump's manual for how often.</p>
+ <label class="f" style="max-width:260px"><span>My pump</span><select id="pump-type" data-pf="type"><option value=""${!p.type?' selected':''}>Choose…</option><option value="oil"${p.type==='oil'?' selected':''}>Oil pump</option><option value="free"${p.type==='free'?' selected':''}>Oil-free pump</option></select></label>`;
+ if(p.type==='free')h+='<p class="small">Oil-free pumps need no oil changes, so there are no reminders.</p>';
+ if(p.type==='oil'){const d=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+  h+=`<div class="grow3" style="grid-template-columns:repeat(2,minmax(0,200px))"><label class="f"><span>Change oil every</span><span class="in"><input id="pump-every" inputmode="numeric" autocomplete="off" data-pf="every" style="padding-right:78px" value="${p.every??''}" placeholder="off"><i>batches</i></span></label>
+  <label class="f"><span>Filter oil every (optional)</span><span class="in"><input id="pump-filter" inputmode="numeric" autocomplete="off" data-pf="filter" style="padding-right:78px" value="${p.filter??''}" placeholder="off"><i>batches</i></span></label></div>
+  <p class="small" id="pump-st">${o.since} batch${o.since===1?'':'es'} since the oil was last changed (${p.oilAt?d(p.oilAt):'counting from '+d(p.from)}).${p.filter>0?' '+o.fsince+' since it was filtered'+(p.fAt?' ('+d(p.fAt)+')':'')+'.':''}</p>
+  <div class="bfoot"><button data-act="oilDone">I changed the oil today</button>${p.filter>0?'<button data-act="filterDone">I filtered the oil today</button>':''}</div>`}
+ return h}
+
+/* ---------- pantry ---------- */
+function pantryRows(){const R=[];S.batches.filter(b=>!b.example).forEach(b=>b.items.forEach(it=>{const c=ic(it);it.bags.forEach(g=>{const x=c.B[g.id];if(x.dry>0)R.push({b,it,g,x,s:bagStor(g)})})}));return R}
+function pantryRow(r){return `<div class="prow"><div><b>${esc(r.g.label||'Bag')}</b>${r.s?' · '+esc(r.s.name):''}<small>${esc(w(r.x.dry))} · packed ${esc(fdate(r.b.date))} (${esc(ago(r.b.date))})${r.b.name?' · '+esc(r.b.name):''}${r.g.used?' · used '+esc(new Date(r.g.used).toLocaleDateString(undefined,{month:'short',day:'numeric'})):''}</small></div>
+ <span class="w">${r.x.ok?'Add '+esc(cups(r.x.water)):'<span class="small">Not finished</span>'}</span>
+ <button class="sm" data-act="${r.g.used?'unused':'used'}" data-b="${esc(r.b.id)}" data-g="${esc(r.g.id)}">${r.g.used?'Put back':'Used it'}</button></div>`}
+function renderPantry(){const all=pantryRows(),shelf=all.filter(r=>!r.g.used),used=all.filter(r=>r.g.used);
+ const grp={};shelf.forEach(r=>{const k=(r.it.name||'Unnamed food').trim();const key=k.toLowerCase();(grp[key]=grp[key]||{name:k,rows:[]}).rows.push(r)});
+ const groups=Object.values(grp).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>{g.rows.sort((a,b)=>(a.b.date||'').localeCompare(b.b.date||''));
+  return `<section class="pgrp"><h3 style="margin:0">${esc(g.name)} <span class="small">(${g.rows.length})</span></h3>${g.rows.map(pantryRow).join('')}</section>`}).join('');
+ app.innerHTML=`<div class="crumbs"><button class="link" data-act="home">← All batches</button></div><h1>Pantry</h1>
+ <p class="lead" style="font-size:18px;max-width:64ch;margin-top:10px">${shelf.length} ${shelf.length===1?'bag or jar':'bags and jars'} on the shelf, oldest first. Tap <b>Used it</b> when you open one.</p>
+ ${groups||'<p class="hint">Nothing on the shelf. Bags you pack in a batch show up here.</p>'}
+ ${used.length?`<details style="margin-top:26px"><summary class="sumbtn">Used (${used.length})</summary>${used.sort((a,b)=>b.g.used-a.g.used).map(pantryRow).join('')}</details>`:''}`}
+
 /* ---------- routing ---------- */
 let pending=false;
 function route(){
@@ -775,6 +856,7 @@ function route(){
  $(g?'#nav-guide':h==='gear'?'#nav-gear':'#nav-home').setAttribute('aria-current','page');
  if(g)return;
  if(h==='gear')return renderGear();
+ if(h==='pantry')return renderPantry();
  if(h.startsWith('b-')){const b=cur();if(b){S.lastBatch=b.id;return renderBatch(b)}history.replaceState(null,'',' ');}
  renderList();
 }
@@ -798,6 +880,9 @@ app.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='q'){S.q=el.value;$('#blist').innerHTML=cards();saveLocal();return}
  if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio')return;
+ if(el.dataset.pf){if(el.tagName==='SELECT')return;gearTouch();const p=S.gear.pump=S.gear.pump||{};const n=parseInt(el.value,10);p[el.dataset.pf]=isFinite(n)&&n>0?n:null;delete p.snooze;
+  const o=oilState(),st=$('#pump-st');if(st&&o){const tmp=document.createElement('div');tmp.innerHTML=pumpHTML();st.innerHTML=tmp.querySelector('#pump-st').innerHTML}
+  if(el.dataset.pf==='filter'&&(n>0)!==!!document.querySelector('[data-act=filterDone]')){render();const f=$('#pump-filter');f?.focus();const v=f?.value.length;f?.setSelectionRange?.(v,v)}return}
  if(el.dataset.gt||el.dataset.gs){
   gearTouch();const G=S.gear,f=el.dataset.f;
   const o=el.dataset.gt?G.trays.find(x=>x.id===el.dataset.gt):G.storage.find(x=>x.id===el.dataset.gs);if(!o)return;
@@ -806,7 +891,7 @@ app.addEventListener('input',e=>{
   return;
  }
  const {b,it}=ctx(el);if(!b)return;
- if(el.dataset.bf){b[el.dataset.bf]=el.value;touch(b);if(el.id==='bd'){const y=+String(el.value).slice(0,4);$('#bd-warn').textContent=el.value&&(y<2000||y>2100)?'Check the year.':''}return}
+ if(el.dataset.bf){b[el.dataset.bf]=el.value;touch(b);refreshRun(b);if(el.id==='bd'){const y=+String(el.value).slice(0,4);$('#bd-warn').textContent=el.value&&(y<2000||y>2100)?'Check the year.':''}return}
  if(!it)return;const f=el.dataset.f;
  if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=parse(el.value);if(f==='tare'&&t.tare!=null)S.tare=t.tare}
  else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;if(el.dataset.p){g.parts=g.parts||{};g.parts[el.dataset.p]=parse(el.value)}else if(f==='label')g.label=el.value;else g[f]=parse(el.value)}
@@ -816,7 +901,11 @@ app.addEventListener('input',e=>{
 });
 app.addEventListener('change',e=>{
  const el=e.target,box=el.type==='checkbox',rad=el.type==='radio';if(el.tagName!=='SELECT'&&!box&&!rad)return;
+ if(el.id==='pump-type'){gearTouch();const p=S.gear.pump=S.gear.pump||{};p.type=el.value||null;
+  if(p.type==='oil'&&!p.from){const r=ran();p.from=Date.now();p.seen=r;p.fseen=r;if(p.every==null)p.every=20}
+  render();$('#pump-type')?.focus();return}
  if(el.dataset.gt||el.dataset.gs)return;
+ if(el.dataset.bf){const b=cur();if(b){b[el.dataset.bf]=el.value;touch(b);refreshRun(b)}return}
  const {b,it}=ctx(el);if(!b||!it)return;
  const f=el.dataset.f,val=box?el.checked:rad?el.value==='1':el.value;let full=false;
  if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=val;
@@ -835,6 +924,7 @@ app.addEventListener('change',e=>{
 });
 function setUnit(v){$('#unit').value=v;S.unit=v;saveLocal();if(plG!=null)$('#pl-wet').value=inVal(plG);document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit]);plan();render()}
 app.addEventListener('change',e=>{if(e.target.id==='unit2')setUnit(e.target.value)});
+app.addEventListener('change',e=>{const el=e.target;if(el.type!=='datetime-local'||!el.dataset.bf)return;const b=cur();if(b&&b[el.dataset.bf]!==el.value){b[el.dataset.bf]=el.value;touch(b)}if(b)refreshRun(b)});
 $('#unit').addEventListener('change',e=>{S.unit=e.target.value;saveLocal();if(plG!=null)$('#pl-wet').value=inVal(plG);document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit]);plan();render()});
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]');if(!a)return;
@@ -845,6 +935,13 @@ document.addEventListener('click',e=>{
  if(act==='open'){S.q='';const ob=S.batches.find(x=>x.id===a.dataset.b);ob?.items.forEach(it=>{const c=ic(it);it.trays.forEach(t=>{if(t.c==null&&c.T[t.id].ok)t.c=true});it.bags.forEach(g=>{if(g.c==null&&c.B[g.id].ok)g.c=true})});return go('b-'+a.dataset.b)}
  if(act==='newBatch'||act==='example'){const b=act==='example'?example():newBatch();S.batches.push(b);touch(b);go('b-'+b.id);if(act==='newBatch')setTimeout(()=>$('#bn')?.focus(),60);return}
  if(act==='gear')return go('gear');
+ if(act==='pantry')return go('pantry');
+ if(act==='oilDone'||act==='filterDone'||act==='oilLater'){gearTouch();const p=S.gear.pump=S.gear.pump||{},r=ran();
+  if(act==='oilLater'){p.snooze=oilState().since;return render()}
+  if(act==='oilDone'){p.seen=r;p.oilAt=Date.now()}p.fseen=r;p.fAt=Date.now();delete p.snooze;
+  toast(act==='oilDone'?'Oil change saved. Counting starts over.':'Saved. Counting starts over.');return render()}
+ if(act==='used'||act==='unused'){const pb=S.batches.find(x=>x.id===a.dataset.b),pg=pb?.items.flatMap(i=>i.bags).find(x=>x.id===a.dataset.g);if(!pg)return;
+  snap();if(act==='used')pg.used=Date.now();else delete pg.used;touch(pb);toast(act==='used'?'Moved to Used':'Put back on the shelf',act==='used');return render()}
  if(act==='gotoRestore'){go('gear');return setTimeout(()=>{const d=$('#rsd');if(d){d.open=true;d.scrollIntoView({block:'center'});$('#rs').focus()}},80)}
  if(act==='backupFile'){const t=backupText(),name='freeze-dry-backup-'+today()+'.txt',f=new File([t],name,{type:'text/plain'});
   const done=()=>{S.lastBackup=Date.now();saveLocal();set('lastbk',bkText());toast('Backup saved.')};
@@ -877,6 +974,9 @@ document.addEventListener('click',e=>{
  const {b,it}=ctx(a);if(!b)return;
  const g=it&&a.dataset.g?it.bags.find(x=>x.id===a.dataset.g):null;let fx=null;
  switch(act){
+  case 'now':b[a.dataset.v]=nowLocal();break;
+  case 'chk':{const t=it.trays.find(x=>x.id===a.dataset.t);t.chkOpen=true;fx=`t-${t.id}-check`;break}
+  case 'useChk':{const t=it.trays.find(x=>x.id===a.dataset.t);if(t.check!=null){t.after=t.check;t.check=null}fx=`t-${t.id}-check`;break}
   case 'addItem':{const ni=newItem();b.items.push(ni);fx=`i-${ni.id}-name`;break}
   case 'delItem':snap();b.items=b.items.filter(x=>x!==it);toast('Food removed',true);fx='toast-u';break;
   case 'addTray':{const t=newTray();const last=it.trays[it.trays.length-1];if(last){if(last.tare!=null)t.tare=last.tare;t.kind=last.kind||'custom';t.lidB=!!last.lidB;t.lidA=!!last.lidA}{const c=ic(it);it.trays.forEach(x=>{if(c.T[x.id].ok)x.c=true})}it.trays.push(t);fx=`t-${t.id}-before`;break}
