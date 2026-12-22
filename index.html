@@ -9,12 +9,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
+--bg:#ffffff;--ink:#0b1d2e;--mut:#4b6074;
+--frost:#eaf5fd;--line:#d3e3ef;--card:#ffffff;
+--deep:#0a5291;--wat:#1279d6;--watbg:#d7ecfc;
+--food:#d99a4e;--warn:#c8202e;--warnbg:#fdecee;
+--okc:#0f6b4a;--okbg:#e6f6ef}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#08121d);--ink:light-dark(#0b1d2e,#e6f0f8);--mut:light-dark(#4b6074,#9fb4c7);
 --frost:light-dark(#eaf5fd,#102236);--line:light-dark(#d3e3ef,#20384f);--card:light-dark(#ffffff,#0d1a28);
 --deep:light-dark(#0a5291,#0c3a63);--wat:light-dark(#1279d6,#55b2ff);--watbg:light-dark(#d7ecfc,#12355a);
 --food:light-dark(#d99a4e,#c98b45);--warn:light-dark(#c8202e,#ff6b75);--warnbg:light-dark(#fdecee,#3a1419);
---okc:light-dark(#0f6b4a,#5fd3a4);--okbg:light-dark(#e6f6ef,#0f2e23)}
+--okc:light-dark(#0f6b4a,#5fd3a4);--okbg:light-dark(#e6f6ef,#0f2e23)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -145,7 +151,7 @@ button.armed{background:var(--warn);border-color:var(--warn);color:#fff;width:au
 .btotal small{color:var(--mut);font-size:13px}
 .top{position:sticky;top:0;z-index:5}
 .sh{display:none}
-@media(max-width:600px){.bt,.unit,.ln{display:none}.sh{display:inline}.bar{min-height:58px;gap:8px;flex-wrap:nowrap}.top nav{flex-wrap:nowrap;gap:6px}.top nav button{padding:0 11px;font-size:15px}.brand{margin-right:auto}}
+@media(max-width:600px){.bt,.unit,.ln{display:none}.sh{display:inline}.bar{min-height:58px;gap:6px;flex-wrap:nowrap}.top nav{flex-wrap:nowrap;gap:5px}.top nav button{padding:0 9px;font-size:15px}.brand{margin-right:auto}}
 .seg{display:flex;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
 .seg label{flex:1;display:flex;cursor:pointer;position:relative}
 .seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
@@ -199,6 +205,26 @@ button.armed{background:var(--warn);border-color:var(--warn);color:#fff;width:au
 .prow .w{color:var(--wat);font-weight:700}
 @media(max-width:560px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .w{grid-column:1;grid-row:2}}
 .lacts{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 4px;scrollbar-width:thin}
+.chips button{min-height:40px;border-radius:999px;white-space:nowrap;font-size:14px;flex:none}
+.chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+#rq{max-width:460px;margin-top:16px}
+.rgrp h2{margin-top:30px;margin-bottom:4px}
+.rc{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:start;border-bottom:1px solid var(--line)}
+.rc summary{cursor:pointer;list-style:none;padding:12px 0;min-height:52px}
+.rc summary::-webkit-details-marker{display:none}
+.rc summary b{display:block;font-size:17px;font-weight:700}
+.rc summary small{color:var(--mut);font-size:14px}
+.rc summary .chev{margin-left:6px}.rc details[open] summary .chev{display:inline-block;transform:rotate(180deg)}
+.rb{padding:0 0 18px;max-width:68ch}
+.rb h4{margin:14px 0 4px;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.rb ul,.rb ol{margin:0;padding-left:22px}.rb li{margin:3px 0}
+.rb .tipx{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--frost);font-size:15px}
+.rb .bfoot{margin-top:14px}
+.star{width:48px;height:48px;min-height:48px;padding:0;border:0;background:none;font-size:26px;line-height:1;color:var(--mut);margin-top:4px}
+.star[aria-pressed=true]{color:#e0a106}
+.basics{margin-top:18px}
+.tips{padding-left:22px;max-width:72ch}.tips li{margin:8px 0}.tips b{display:block}
 .bwater>span{font-size:13px;font-weight:600;color:var(--mut)}
 .bwater .big{font-size:22px;font-weight:800;color:var(--wat);line-height:1.15}
 .bwater .sub{font-size:14px;color:var(--mut)}
@@ -262,7 +288,8 @@ dialog textarea{height:55vh;font-size:16px;margin:10px 0}
   </a>
   <nav>
    <button id="nav-home" data-act="home">Batches</button>
-   <button id="nav-gear" data-act="gear"><span class="ln">My equipment</span><span class="sh">Equipment</span></button>
+   <button id="nav-gear" data-act="gear"><span class="ln">My equipment</span><span class="sh">Gear</span></button>
+   <button id="nav-recipes" data-act="recipes">Recipes</button>
    <button id="nav-guide" data-act="guide">Guide</button>
    <label class="unit" for="unit">Scale unit
     <select id="unit"><option value="g">grams</option><option value="oz">ounces</option><option value="lb">pounds</option></select>
@@ -480,6 +507,8 @@ const isJar=id=>/jar/i.test(storP(id)?.name||'');
 const newBag=n=>({id:nid(),label:(isJar(defStor())?'Jar ':'Bag ')+n,storage:defStor(),incl:true,mode:'mix',grams:null,parts:{}});
 let gearEdit=0;
 function gearTouch(){if(!S.gear)S.gear=JSON.parse(JSON.stringify(DEF_GEAR));S.gear.updatedAt=Date.now();gearEdit=Date.now();queueMicrotask(()=>{saveLocal();queueGear()})}
+// difference small enough to be scale wobble: a step of a typical kitchen scale in the chosen unit
+const dtol=dry=>Math.max(1.5,(dry||0)*0.003,1.01*U[un()]*({g:1,oz:0.1,lb:0.01}[un()]));
 const nowLocal=()=>{const d=new Date();return today()+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function runMin(b){if(!b.start||!b.end)return null;const m=(new Date(b.end)-new Date(b.start))/60000;return isFinite(m)?m:null}
 function hm(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?h+' h'+(r?' '+r+' min':''):r+' min'}
@@ -487,10 +516,15 @@ const fdt=s=>s?new Date(s).toLocaleString(undefined,{month:'short',day:'numeric'
 function ago(ds){if(!ds)return '';const [y,m,d]=ds.split('-').map(Number);const n=Math.round((new Date(new Date().toDateString())-new Date(y,m-1,d))/864e5);
  if(n<=0)return 'today';if(n<14)return n+' day'+(n===1?'':'s')+' ago';if(n<60)return Math.round(n/7)+' weeks ago';if(n<730)return Math.round(n/30.4)+' months ago';return Math.round(n/365)+' years ago'}
 // oil pump reminders: count real batches that ran (a tray has its after weight) since the last change
-const ran=()=>S.batches.filter(b=>!b.example&&b.items.some(it=>ic(it).n>0)).map(b=>b.id);
+// when a batch ran: first after weight typed, else its finish time, else the end of its date
+function runAt(b){if(b.ranAt)return b.ranAt;if(b.end){const t=new Date(b.end).getTime();if(isFinite(t))return t}
+ if(b.items.some(it=>it.trays.some(t=>t.after!=null))){const [y,m,d]=(b.date||today()).split('-').map(Number);return new Date(y,m-1,d,23,59).getTime()}return null}
 function pump(){return gear().pump||{}}
-function oilState(){const p=pump();if(p.type!=='oil')return null;const r=ran(),seen=new Set(p.seen||[]),fseen=new Set(p.fseen||p.seen||[]);
- const since=r.filter(id=>!seen.has(id)).length,fsince=r.filter(id=>!fseen.has(id)).length;
+function oilState(){const p=pump();if(p.type!=='oil')return null;
+ const base=p.oilAt||p.from||0,fbase=Math.max(p.fAt||0,base),ids=new Set(p.ids||[]),fids=new Set(p.fids||[]);let grew=false;
+ S.batches.forEach(b=>{if(b.example)return;const t=runAt(b);if(t==null)return;if(t>base&&!ids.has(b.id)){ids.add(b.id);grew=true}if(t>fbase&&!fids.has(b.id)){fids.add(b.id);grew=true}});
+ if(grew&&S.gear?.pump){S.gear.pump.ids=[...ids];S.gear.pump.fids=[...fids];gearTouch()}
+ const since=ids.size,fsince=fids.size;
  const due=p.every>0&&since>=p.every,fdue=!due&&p.filter>0&&fsince>=p.filter;
  return {p,since,fsince,due,fdue,show:(due||fdue)&&(p.snooze==null||since>p.snooze)}}
 const newItem=()=>({id:nid(),name:'',food:'',trays:[newTray()],bags:[],calc:null});
@@ -525,15 +559,15 @@ function renderList(){
   <p class="lead" style="font-size:18px;margin-top:12px">Log each tray before and after drying. Then weigh food into bags and get the exact water to add back for each one, even when a bag takes food from two trays.</p>
   <ol class="first"><li><b>Weigh your empty trays and bags once</b> in <button class="link" data-act="gear">My equipment</button>, with and without the lid.</li><li><b>Start a batch</b> and weigh each tray before and after drying.</li><li><b>Weigh each filled bag</b> and write the water on its label.</li></ol>
   <div class="acts"><button class="pri" data-act="${S.gear?'newBatch':'gear'}">${S.gear?'Start a batch':'Set up my equipment'}</button>${S.gear?'':'<button data-act="newBatch">Start a batch</button>'}<button data-act="example">See an example batch</button></div>
-  <p style="margin-top:14px">New phone? <button class="link" data-act="gotoRestore" style="min-height:0;padding:0;font-size:inherit">Restore your batches from a backup</button></p>${SITE&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<p class="small" style="margin-top:10px">Tip: add this app to your home screen. On iPhone, tap the Share button in Safari, then <b>Add to Home Screen</b>. On Android, tap the ⋮ menu, then <b>Add to Home screen</b>.</p>':''}</div>${TRAYART}</div>`;
+  <p style="margin-top:14px">New phone? <button class="link" data-act="gotoRestore" style="min-height:0;padding:0;font-size:inherit">Restore your batches from a backup</button></p><p>Looking for ideas? <button class="link" data-act="recipes" style="min-height:0;padding:0;font-size:inherit">Browse freeze-drying recipes</button></p>${SITE&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone?'<p class="small" style="margin-top:10px">Tip: add this app to your home screen. On iPhone, tap the Share button in Safari, then <b>Add to Home Screen</b>. On Android, tap the ⋮ menu, then <b>Add to Home screen</b>.</p>':''}</div>${TRAYART}</div>`;
   return;
  }
  const unb=S.batches.filter(b=>!b.example&&(b.updatedAt||0)>(S.lastBackup||0));
  const nudge=unb.length?`<div class="msg warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px"><span>${unb.length===1?esc(unb[0].name||unb[0].items.map(i=>i.name).filter(Boolean).join(', ')||'A batch')+' isn\'t':unb.length+' batches aren\'t'} in a backup yet.</span><button class="pri" data-act="backup">Back up now</button></div>`:'';
  const o=oilState();
  const oil=o&&o.show?`<div class="msg warn oil"><span>${o.due?`<b>Time to change the pump oil.</b> ${o.since} batch${o.since===1?'':'es'} since the last change.`:`<b>Time to filter the pump oil.</b> ${o.fsince} batch${o.fsince===1?'':'es'} since you last filtered it.`}</span><span class="bt2"><button class="pri" data-act="${o.due?'oilDone':'filterDone'}">${o.due?'I changed it':'I filtered it'}</button><button data-act="oilLater">Later</button></span></div>`:'';
- const nb=pantryRows().filter(r=>!r.g.used).length;
- app.innerHTML=oil+nudge+`<div class="lhead"><h1>Your batches</h1><div class="lacts">${nb?`<button data-act="pantry">Pantry (${nb})</button>`:''}<button class="pri" data-act="newBatch">New batch</button></div></div>
+ const pr=pantryRows(),nb=pr.filter(r=>!r.g.used).length;
+ app.innerHTML=oil+nudge+`<div class="lhead"><h1>Your batches</h1><div class="lacts">${pr.length?`<button data-act="pantry">Pantry (${nb})</button>`:''}<button class="pri" data-act="newBatch">New batch</button></div></div>
  <input id="q" type="search" placeholder="Search batches and foods" aria-label="Search batches" value="${esc(S.q)}">
  <div id="blist">${cards()}</div>`;
 }
@@ -593,7 +627,7 @@ function bagItemHTML(it,ix){
     <label class="f"><span>Food comes from</span><select id="g-${g.id}-mode" data-g="${g.id}" data-f="mode"><option value="mix"${g.mode!=='split'?' selected':''}>All trays, mixed</option><option value="split"${g.mode==='split'?' selected':''}>Specific trays</option></select></label>
    </div>
    <div class="bwt">${wt}</div>
-   <div><div class="bwater"><span>Water to add back</span><output id="o-${g.id}-c" class="big"></output><output id="o-${g.id}-m" class="sub"></output>${s&&s.cc?`<span class="absb">Oxygen absorber: ${s.cc} cc</span>`:''}</div>
+   <div><div class="bwater"><span>Water to add back</span><output id="o-${g.id}-c" class="big"></output><output id="o-${g.id}-m" class="sub"></output>${s&&s.cc?`<span class="absb">Oxygen absorber: ${esc(s.cc)} cc</span>`:''}</div>
    <div class="bact"><button class="sm" data-act="copyLabel" data-g="${g.id}">Copy label</button><button class="x" data-act="delBag" data-g="${g.id}" aria-label="Remove ${esc(g.label)}">×</button></div></div>
   </div>`}).join('');
  const anyOpen=it.bags.some(g=>!g.c);
@@ -662,7 +696,7 @@ function refreshItem(it){
   const ask='<b class="askt">Was the lid on when you weighed?</b>';
   set(`e-${t.id}-b`,t.lidB===null?ask:k.tb!=null?'Takes off '+esc(w(k.tb))+' of tray':'');set(`e-${t.id}-a`,t.lidA===null?ask:k.ta!=null?'Takes off '+esc(w(k.ta))+' of tray':'');
   if(x.ok){set(`o-${t.id}-w`,`<span class="w">${esc(w(x.water))}</span><small>${esc(cups(x.water))}</small>`);set(`o-${t.id}-d`,`<span>${esc(w(x.dry))}</span><small>${Math.round(x.pct*100)}% was water</small>`)}
-  if(t.check!=null&&t.after!=null){const diff=t.after-t.check,tol=Math.max(1.5,(x.dry||0)*0.003);
+  if(t.check!=null&&t.after!=null){const diff=t.after-t.check,tol=dtol(x.dry);
    set('dc-'+t.id,diff>tol?`<div class="msg warn">It lost ${esc(w(diff))} more, so it wasn't fully dry. Give it more dry time, then weigh again. <button class="link" data-act="useChk" data-t="${t.id}">Use ${esc(w(t.check))} as the after weight</button></div>`
     :diff<-tol?`<div class="msg warn">It's ${esc(w(-diff))} heavier. Was the lid the same as your after weight? Dry food also pulls water from the air, so pack it soon.</div>`
     :'<div class="msg ok">Same weight as before. It\'s dry ✓ Ready to pack.</div>')}
@@ -678,7 +712,7 @@ function refreshItem(it){
   if(x.ok){set(`o-${g.id}-c`,esc(cups(x.water)));set(`o-${g.id}-m`,esc(wsub(x.water))+'<br>for '+esc(w(x.dry))+' of food'+chg+prov)}
   else{set(`o-${g.id}-c`,'–');set(`o-${g.id}-m`,x.neg?'That is less than the empty container weighs.':x.dry>0?'Finish the tray weights on the Trays tab':'Enter the weight above')}
  });
- it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry${t.check!=null&&Math.abs(t.after-t.check)<=Math.max(1.5,x.dry*0.003)?' · dry ✓':''}`:'<span class="err">Not finished, tap to open</span>')});
+ it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry${t.check!=null&&Math.abs(t.after-t.check)<=dtol(x.dry)?' · dry ✓':''}`:'<span class="err">Not finished, tap to open</span>')});
  it.bags.forEach(g=>{const x=c.B[g.id],st=bagStor(g);set(`m-${g.id}`,x.ok?`${st?esc(st.name)+' · ':''}${esc(w(x.dry))} food · <span class="w">add ${esc(cups(x.water))}</span>${g.used?' · used':''}`:'<span class="err">Not finished, tap to open</span>')});
  const bad=it.trays.map((t,i)=>c.T[t.id].ok?0:i+1).filter(Boolean);
  set('ts-'+it.id,`<b>${esc(it.name||'Unnamed food')}</b><span>${c.D?esc(w(c.D)):'–'}<small>${c.n} of ${it.trays.length} tray${it.trays.length===1?'':'s'}</small></span><span class="w">${c.W?esc(w(c.W)):'–'}${c.W?'<small>'+esc(cups(c.W))+'</small>':''}</span><span>${c.ratio!=null?num(c.ratio,1)+' '+UL[un()]:'–'}</span>${bad.length?`<em class="err">Tray ${bad.join(', ')} not finished. <button class="link" data-act="tab" data-v="trays">Go to trays</button></em>`:''}`);
@@ -690,7 +724,7 @@ function sumHTML(it,c){
  if(!c.n)return '<p class="hint" style="margin:0">Enter the before and after weights for a tray to see how much water came out.</p>';
  const max=Math.max(...it.trays.map(t=>c.T[t.id].ok?c.T[t.id].wet:0));
  const bars=it.trays.map((t,i)=>{const x=c.T[t.id];
-  if(!x.ok)return `<div class="tbar"><span>Tray ${i+1}</span><div class="track"><em>${x.err||'Waiting for weights'}</em></div><small></small></div>`;
+  if(!x.ok)return `<div class="tbar"><span>Tray ${i+1}</span><div class="track"><em>${esc(x.err||'Waiting for weights')}</em></div><small></small></div>`;
   return `<div class="tbar"><span>Tray ${i+1}</span><div class="track" style="width:${(x.wet/max*100).toFixed(1)}%"><b class="wat" style="width:${(x.pct*100).toFixed(1)}%">${x.pct>.18?'water':''}</b><b class="dry" style="width:${((1-x.pct)*100).toFixed(1)}%">${x.pct<.82?'food':''}</b></div><small>${esc(w(x.wet))} fresh</small></div>`}).join('');
  let msg='';const f=FM[it.food];
  const okT=it.trays.map((t,i)=>[t,i]).filter(([t])=>c.T[t.id].ok),key=t=>(t.lidB?1:0)+'/'+(t.lidA?1:0),cnt={};okT.forEach(([t])=>cnt[key(t)]=(cnt[key(t)]||0)+1);
@@ -741,7 +775,7 @@ function allLabels(b){return b.items.flatMap(it=>{const c=ic(it);return it.bags.
 function summary(b){
  const L=[(b.name||'Untitled batch')+' — '+fdate(b.date)];
  b.items.forEach(it=>{const c=ic(it);L.push('',it.name||'Unnamed food');
-  it.trays.forEach((t,i)=>{const x=c.T[t.id];const lid=v=>v?'lid on':'no lid';const tn=t.kind&&t.kind!=='custom'?trayP(t.kind)?.name:'';L.push(`  Tray ${i+1}${tn?' ('+tn+')':''}: `+(x.ok?`${w(t.before)} before (${lid(t.lidB)}, tray ${w(x.tb)}), ${w(t.after)} after (${lid(t.lidA)}, tray ${w(x.ta)}) = ${w(x.water)} water removed, ${w(x.dry)} dry food`+(t.check!=null&&Math.abs(t.after-t.check)<=Math.max(1.5,x.dry*0.003)?', checked dry':''):'not finished'))});
+  it.trays.forEach((t,i)=>{const x=c.T[t.id];const lid=v=>v?'lid on':'no lid';const tn=t.kind&&t.kind!=='custom'?trayP(t.kind)?.name:'';L.push(`  Tray ${i+1}${tn?' ('+tn+')':''}: `+(x.ok?`${w(t.before)} before (${lid(t.lidB)}, tray ${w(x.tb)}), ${w(t.after)} after (${lid(t.lidA)}, tray ${w(x.ta)}) = ${w(x.water)} water removed, ${w(x.dry)} dry food`+(t.check!=null&&Math.abs(t.after-t.check)<=dtol(x.dry)?', checked dry':''):'not finished'))});
   if(c.n)L.push(`  Total: ${w(c.W)} water removed (${cups(c.W)}), ${w(c.D)} dry food, ${num(c.ratio,1)} : 1 water to food`);
   it.bags.forEach(g=>{const x=c.B[g.id],s=bagStor(g);const ps=it.trays.map((t,i)=>g.parts?.[t.id]?[i+1,g.parts[t.id]]:null).filter(Boolean);const from=g.mode!=='split'||!ps.length?'':ps.length===1?' from tray '+ps[0][0]:' from '+ps.map(([n,v])=>`tray ${n} (${w(v)})`).join(' + ');L.push(`  ${g.label}${s?' ('+s.name+')':''}: ${w(x.dry)} food${from} → add `+(x.ok?`${cups(x.water)} (${wsub(x.water)})`:'unfinished'))});
   if(c.n&&c.left>Math.max(1,c.D*0.005))L.push(`  Not packed yet: ${w(c.left)} of dry food`);
@@ -768,7 +802,7 @@ function example(){
 }
 
 /* ---------- equipment view ---------- */
-function backupText(data){data=data||{app:'freeze-dry-log',v:1,at:Date.now(),unit:S.unit,gear:S.gear,batches:S.batches.filter(b=>!b.example).map(clean)};
+function backupText(data){data=data||{app:'freeze-dry-log',v:1,at:Date.now(),unit:S.unit,gear:S.gear,favs:S.favs||[],batches:S.batches.filter(b=>!b.example).map(clean)};
  return 'Freeze dry log backup, '+fdate(today())+'\nKeep this whole message. To get your batches back: open Freeze dry log, go to My equipment, tap Restore from a backup, and '+(SITE?'open this file or ':'')+'paste all of it.\n\n'+JSON.stringify(data)}
 function bkText(){return S.lastBackup?'Last backup: '+new Date(S.lastBackup).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'.':'No backup yet.'}
 function usage(kind,id){let n=0;const names=new Set();S.batches.filter(b=>!b.example).forEach(b=>b.items.forEach(it=>{const k=kind==='t'?it.trays.filter(t=>t.kind===id).length:it.bags.filter(g=>(g.storage??g.size)===id).length;if(k){n+=k;names.add(b.name||'Untitled batch')}}));return {n,names:[...names]}}
@@ -788,7 +822,7 @@ function renderGear(){
  const stor=G.storage.map(s=>`<div class="grow3">
   <label class="f"><span>Name</span><input id="gs-${esc(s.id)}-name" data-gs="${esc(s.id)}" data-f="name" value="${esc(s.name)}" autocomplete="off"></label>
   ${fld(`gs-${esc(s.id)}-weight`,'Empty weight',s.weight,`data-gs="${esc(s.id)}" data-f="weight"`)}
-  <label class="f"><span>Oxygen absorber size (optional)</span><span class="in"><input id="gs-${esc(s.id)}-cc" inputmode="numeric" autocomplete="off" placeholder="0" data-gs="${esc(s.id)}" data-f="cc" value="${s.cc??''}"><i>cc</i></span></label>
+  <label class="f"><span>Oxygen absorber size (optional)</span><span class="in"><input id="gs-${esc(s.id)}-cc" inputmode="numeric" autocomplete="off" placeholder="0" data-gs="${esc(s.id)}" data-f="cc" value="${esc(s.cc??'')}"><i>cc</i></span></label>
   <button class="x" data-act="gDelS" data-id="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">×</button><p class="small wide" id="gn-${esc(s.id)}">${gearNote('s',s)}</p></div>`).join('');
  const back=S.lastBatch&&S.batches.find(x=>x.id===S.lastBatch);
  app.innerHTML=`${back?`<div class="crumbs"><button class="link" data-act="open" data-b="${esc(back.id)}">← Back to ${esc(back.name||'your batch')}</button></div>`:''}<h1>My equipment</h1>
@@ -839,16 +873,176 @@ function renderPantry(){const all=pantryRows(),shelf=all.filter(r=>!r.g.used),us
  ${groups||'<p class="hint">Nothing on the shelf. Bags you pack in a batch show up here.</p>'}
  ${used.length?`<details style="margin-top:26px"><summary class="sumbtn">Used (${used.length})</summary>${used.sort((a,b)=>b.g.used-a.g.used).map(pantryRow).join('')}</details>`:''}`}
 
+// recipe catalog: [id, category, name, short description, food key or '', ingredients (|), steps (|), how to use, tip]
+const RCAT=[['meals','Meals'],['basics','Basics'],['fruit','Fruit'],['veg','Vegetables'],['dairy','Dairy and eggs'],['drinks','Drink mixes'],['spices','Spices and herbs'],['snacks','Snacks and treats'],['pets','Pet treats']];
+const HOTW='Add the water on your bag label (hot), stir, cover and wait 10 minutes. Stir again and add a splash more if needed.';
+const COLDW='Add the water on your bag label (cold) and wait a few minutes, or eat dry as a crunchy snack.';
+const RCP=[
+// ---------- meals ----------
+['chili','meals','Beef and bean chili','A classic just-add-water meal.','chili','1 lb lean ground beef|1 onion, diced|2 cans beans, drained (15 oz each)|1 can diced tomatoes (28 oz)|2 tbsp chili powder|1 tsp cumin, salt to taste','Brown the beef with the onion, then drain and blot off the fat.|Add everything else and simmer 30 minutes. Cool it in the fridge.|Spread about ½ inch deep on lined trays. Pre-freeze if you can.',HOTW,'The leaner the meat, the longer it keeps. Fat goes rancid in storage.'],
+['stew','meals','Beef stew','Hearty and fills a bowl fast.','','1½ lb lean stew beef, cut in ½-inch cubes|3 potatoes, ½-inch dice|3 carrots, sliced thin|1 onion, diced|4 cups beef broth|2 tbsp flour or cornstarch to thicken','Brown the beef, then simmer everything until the beef is tender, about 1½ hours.|Skim off fat and cool completely.|Keep pieces small (½ inch) so they dry through. Spread on trays and pre-freeze.',HOTW,'Small cubes of meat rehydrate much better than big chunks.'],
+['chickrice','meals','Chicken and rice','Mild, easy and kid-friendly.','chicken','2 cups cooked rice|2 cups cooked chicken, shredded small|1 cup peas and carrots|1 cup chicken broth|Salt, pepper, garlic powder','Mix everything with the broth so it\'s moist.|Spread evenly on trays, about ½ inch deep.',HOTW,'Shredded chicken rehydrates far better than cubes.'],
+['spaghetti','meals','Spaghetti with meat sauce','Pasta and sauce dried together.','pasta','1 lb spaghetti, broken into 2-inch pieces|1 lb lean ground beef|1 jar pasta sauce (24 oz)|1 tsp Italian seasoning','Cook the pasta just until tender. Brown and drain the beef.|Stir pasta, beef and sauce together.|Spread on trays. Short pasta pieces dry and pack better.',HOTW,'Small shapes like elbows or rotini work even better than spaghetti.'],
+['lasagna','meals','Lasagna squares','Freeze-dry single servings straight from the pan.','','1 pan of your favorite lasagna, made with lean meat','Bake, then chill overnight so it slices cleanly.|Cut into 2-inch squares and set on trays with space between.|Pre-freeze, then run. Thick squares may need extra dry time.','Set a square in a dish, pour the label water over it, cover and microwave or let it sit 15 minutes.','Check the center of the thickest square before you pack. Use the "weigh it again" check.'],
+['mac','meals','Mac and cheese','Comfort food for camping and kids.','pasta','1 lb elbow macaroni|3 cups shredded cheddar|2 cups milk|2 tbsp flour, salt, pepper','Make a cheese sauce with the milk, flour and cheese. Stir in cooked macaroni.|Cool, then spread on trays.',HOTW,'Cheese is fatty, so plan to eat this within a few years rather than decades.'],
+['chicksoup','meals','Chicken noodle soup','Dry the solids and the broth together.','soup','8 cups chicken broth, fat skimmed|2 cups cooked chicken, shredded|2 carrots, sliced thin|2 celery stalks, sliced thin|2 cups small egg noodles, cooked','Simmer the vegetables in the broth until tender, then add chicken and noodles.|Chill and skim off any fat.|Ladle into trays no deeper than ½ inch. Soups take longer, so pre-freeze.',HOTW,'Lots of water means a long run. Fill trays shallow.'],
+['shepherd','meals','Shepherd\'s pie','Meat, veggies and mashed potatoes.','','1 lb lean ground beef or lamb|2 cups mixed vegetables|1 cup beef gravy|4 cups mashed potatoes','Brown and drain the meat. Stir in vegetables and gravy.|Spread the meat layer on trays and top with mashed potatoes, or dry the two on separate trays.|Pre-freeze and run.',HOTW,'Drying the potatoes on their own tray gives you more control at mealtime.'],
+['taco','meals','Taco meat','Ready for tacos, nachos and burritos.','beef','2 lb lean ground beef|2 packets taco seasoning (or homemade)|1 cup water','Brown the beef, drain well and rinse with hot water to remove fat.|Simmer with seasoning and water until thick.|Spread on trays, breaking up clumps.','Add the label water (hot), stir and wait 5 minutes.','Rinsing cooked ground beef under hot water removes much of the fat, so it stores longer.'],
+['pulledpork','meals','Pulled pork','Barbecue for sandwiches anytime.','','3 lb pork shoulder|1 cup barbecue sauce|Spice rub','Slow-cook until it shreds. Trim and skim away the fat.|Shred finely and toss with a little sauce.|Spread loosely on trays.',HOTW,'Pork shoulder is fatty. Trim well and eat within a couple of years.'],
+['scramble','meals','Breakfast scramble','Eggs, sausage and peppers in one bag.','eggs','12 eggs|½ lb lean sausage, cooked and drained|1 bell pepper, diced|½ cup shredded cheese','Scramble the eggs soft (slightly underdone) with the peppers.|Stir in sausage and cheese.|Break into small pieces and spread on trays.','Add the label water (hot), stir and wait 5 minutes. Warm in a skillet if you like.','Underdone eggs rehydrate softer. Fully cooked ones can turn rubbery.'],
+['potatosoup','meals','Potato soup','Creamy and filling.','soup','4 potatoes, diced small|1 onion, diced|4 cups chicken broth|1 cup milk|Salt, pepper, chives','Simmer potatoes and onion in broth until soft. Mash a little to thicken.|Stir in milk. Cool.|Spread shallow on trays and pre-freeze.',HOTW,'Add bacon bits fresh at serving time instead of drying them. Bacon is too fatty.'],
+['stroganoff','meals','Beef stroganoff','Rich sauce over noodles.','','1 lb lean beef strips|8 oz mushrooms, sliced|1 onion|2 cups beef broth|1 cup sour cream|8 oz egg noodles, cooked','Brown the beef, then cook mushrooms and onion. Add broth and simmer.|Stir in sour cream off the heat, then the noodles.|Cool and spread on trays.',HOTW,'Sour cream freeze-dries well and makes the sauce creamy again.'],
+['redbeans','meals','Red beans and rice','Cheap, filling and stores well.','beans','2 cans red beans, drained|1 cup lean smoked sausage, diced small|1 onion, 1 bell pepper, 2 celery stalks, diced|2 cups cooked rice|Cajun seasoning','Cook the vegetables and sausage, add beans and seasoning, simmer 20 minutes.|Stir in rice and spread on trays.',HOTW,'Mash some of the beans so the sauce comes back thick.'],
+['curry','meals','Chicken curry','Bold flavor in a lightweight pouch.','chicken','1½ lb chicken, small pieces|1 onion, diced|2 tbsp curry powder|1 can diced tomatoes|1 cup light coconut milk or plain yogurt','Cook chicken and onion, add curry powder, tomatoes and coconut milk. Simmer until thick.|Cool and spread on trays. Dry rice on its own tray.',HOTW,'Use light coconut milk or yogurt. Full-fat coconut milk can stay greasy.'],
+['sloppy','meals','Sloppy joes','Sandwich filling in minutes.','beef','1 lb lean ground beef|1 onion, diced|1 cup ketchup|1 tbsp mustard|1 tbsp brown sugar','Brown, drain and rinse the beef. Add the rest and simmer until thick.|Spread on trays.','Add the label water (hot), stir and wait 5 minutes.',''],
+['enchilada','meals','Chicken enchilada bake','Tortillas, chicken and sauce layered.','chicken','3 cups cooked chicken, shredded|1 can enchilada sauce (19 oz)|1 can black beans, drained|1 cup corn|8 corn tortillas, torn|1 cup cheese','Mix everything and bake in a dish until bubbly.|Cool, cut into squares or break up, and spread on trays.',HOTW,''],
+['hambean','meals','Ham and bean soup','Use up holiday ham.','soup','2 cups lean ham, diced small|3 cans white beans|1 onion, 2 carrots, 2 celery stalks|6 cups broth','Simmer everything 30 minutes and mash some beans to thicken.|Chill, skim fat and spread shallow on trays.',HOTW,'Cured ham is salty. Taste after rehydrating before adding salt.'],
+['friedrice','meals','Fried rice','Quick lunch with minimal oil.','rice','4 cups cooked rice (day old)|2 eggs|1 cup peas and carrots|3 green onions|3 tbsp soy sauce|1 tsp oil only','Stir-fry with as little oil as you can.|Cool and spread on trays.','Add the label water (hot), cover 5 minutes, then warm in a pan.','Keep the oil to a teaspoon. Oily rice doesn\'t store as long.'],
+// ---------- basics ----------
+['rice','basics','Cooked rice','Instant rice for any meal.','rice','Rice, cooked without butter or oil','Cook the rice and let it cool.|Spread one layer deep on trays, breaking up clumps.','Add the label water (hot), cover and wait 5 to 10 minutes.','Brown rice works too and rehydrates a little chewier.'],
+['beans','basics','Cooked beans','Skip the overnight soak later.','beans','Beans, cooked or canned and drained','Rinse well and spread one layer deep.|For refried beans, mash first and spread ¼ inch thick.','Add the label water (hot) and wait 10 minutes.',''],
+['pasta','basics','Cooked pasta','Small shapes work best.','pasta','Elbows, rotini, small shells or egg noodles','Cook just until tender. Rinse and drain well.|Spread in one layer.','Pour hot label water over it and wait 5 minutes, or toss straight into soup.',''],
+['groundbeef','basics','Ground beef crumbles','The most useful thing in the pantry.','beef','Lean ground beef (90% lean or more)','Cook into small crumbles. Drain, then rinse under hot water to remove fat.|Spread on paper-towel-lined trays to soak up extra fat.','Add the label water (hot) and wait 5 to 10 minutes. Use in any recipe.','Season after rehydrating, so you can use it in anything.'],
+['shredchicken','basics','Shredded chicken','For soups, salads and casseroles.','chicken','Chicken breast or thigh, cooked and skinless','Shred finely with two forks.|Spread loosely on trays.','Add the label water (hot) and wait 10 minutes.','Canned chicken, drained, is the easiest way to start.'],
+['hashbrowns','basics','Hash browns','Crispy breakfast potatoes.','potatoes','Potatoes, shredded','Blanch shreds in boiling water 2 to 3 minutes so they don\'t turn gray. Cool and drain.|Spread ¼ inch thick.','Add the label water (hot), wait 10 minutes, drain, then fry.',''],
+['mashed','basics','Mashed potatoes','Instant potatoes from real ones.','potatoes','Potatoes, mashed with a little milk (go light on butter)','Make the mash, then spread ½ inch thick.|Crumble into powder after drying, if you like.','Add the label water (hot) and stir. Add butter when serving.','Add butter after rehydrating. Butter doesn\'t freeze-dry well.'],
+['bread','basics','Bread cubes and croutons','For stuffing, soups and salads.','','Bread, cubed','Cut into ¾-inch cubes and spread in one layer.','Eat dry as croutons, or add broth for stuffing.','Season with garlic powder and herbs after drying, for croutons.'],
+// ---------- fruit ----------
+['strawberries','fruit','Strawberry slices','The most popular freeze-dried fruit.','strawberries','Strawberries, ripe','Hull and slice about ¼ inch thick, or halve small ones.|Spread in one layer.',COLDW,'Whole berries take much longer. Slice them for faster, even drying.'],
+['bananas','fruit','Banana coins','Crunchy, sweet snack.','bananas','Bananas, ripe but firm','Slice ¼ inch thick.|Spread in one layer. A squeeze of lemon helps keep them pale.','Eat dry, crush into cereal, or blend into smoothies.',''],
+['applecinn','fruit','Cinnamon apple chips','Like apple pie in a bag.','apples','Apples|Cinnamon|Lemon juice','Core and slice thin (⅛ to ¼ inch).|Toss with a little lemon juice and sprinkle with cinnamon.',COLDW,'Leave the peel on for more color, or peel for a softer bite.'],
+['pineapple','fruit','Pineapple chunks','Sweet and tangy.','pineapple','Pineapple, fresh or canned and drained','Cut into ½-inch chunks or thin slices.|Pat dry and spread in one layer.',COLDW,'Pineapple is sticky. Use parchment or silicone liners.'],
+['mango','fruit','Mango slices','Tastes like candy.','mango','Mango, ripe','Peel and cut into ½-inch strips or cubes.',COLDW,''],
+['peaches','fruit','Peach slices','Summer in a jar.','peaches','Peaches, ripe','Slice ¼ inch thick. Peeling is optional.|Dip in lemon water to keep the color.',COLDW,''],
+['blueberries','fruit','Blueberries','Pierce the skins first.','blueberries','Blueberries','Poke each berry, or pulse frozen berries quickly in a blender to crack the skins.|Spread in one layer.','Toss into pancakes, muffins or cereal.','Uncut blueberry skins trap moisture, so whole berries stay wet inside.'],
+['raspberries','fruit','Raspberries','Dry beautifully whole.','raspberries','Raspberries','Spread whole in one layer. No prep needed.',COLDW,''],
+['watermelon','fruit','Watermelon bites','Airy, crunchy candy.','watermelon','Watermelon, seedless','Cut into ¾-inch cubes or thin slices.|Spread in one layer. It shrinks a lot.','Eat dry. Rehydrated watermelon is mushy.','Mostly water, so a full tray makes only a little snack.'],
+['cantaloupe','fruit','Cantaloupe cubes','Sweet melon crunch.','','Cantaloupe','Cut into ½-inch cubes.',COLDW,''],
+['grapes','fruit','Grape halves','Puffy little crunches.','','Seedless grapes','Cut every grape in half. Whole grapes don\'t dry.|Lay cut side up.','Eat dry.','Halving is a must. The skin seals the water in.'],
+['cherries','fruit','Cherries','Pit and halve.','','Sweet or tart cherries','Pit and cut in half.|Lay cut side up.',COLDW,''],
+['mandarins','fruit','Mandarin orange segments','From a can, no work.','','Canned mandarin oranges, drained','Drain and pat dry.|Spread in one layer.','Eat dry or add to salads.',''],
+['kiwi','fruit','Kiwi slices','Bright green and tart.','','Kiwi, peeled','Slice ¼ inch thick.',COLDW,''],
+['pears','fruit','Pear slices','Mild and sweet.','','Pears, ripe but firm','Core and slice ¼ inch thick. Dip in lemon water.',COLDW,''],
+['applesauce','fruit','Applesauce drops','Melt-in-your-mouth toddler snack.','apples','Unsweetened applesauce','Pipe small dots onto lined trays, or spread ¼ inch thick and break into pieces later.','Eat dry, or add the label water for instant applesauce.','A zip bag with a corner snipped off works as a piping bag.'],
+// ---------- vegetables ----------
+['corn','veg','Sweet corn','Straight from the freezer bag.','corn','Corn kernels, frozen or cooked','Spread frozen kernels in one layer. No blanching needed for frozen.','Eat dry as a snack, or add hot label water for a side dish.','Freeze-dried corn is a surprisingly good crunchy snack.'],
+['peas','veg','Green peas','Great in soups and fried rice.','peas','Peas, frozen','Spread frozen peas in one layer.','Add to soups or add hot label water.',''],
+['greenbeans','veg','Green beans','Cut short so they pack well.','greenbeans','Green beans','Trim and cut into 1-inch pieces.|Blanch 3 minutes, cool in ice water and drain. Or use frozen.','Add the label water (hot) and wait 10 minutes.',''],
+['broccoli','veg','Broccoli florets','For casseroles and soups.','broccoli','Broccoli','Cut into small florets.|Blanch 2 minutes, cool and drain. Or use frozen.','Add the label water (hot) and wait 10 minutes.',''],
+['carrots','veg','Carrots','Slice thin or dice.','carrots','Carrots','Slice ⅛ inch thick or dice small.|Blanch 3 minutes, cool and drain.','Add to soups and stews, or add hot label water.',''],
+['mushrooms','veg','Mushrooms','Keep their flavor for years.','','Mushrooms','Clean and slice ¼ inch thick. No cooking needed.','Add straight to soups and sauces, or soak in warm water.','Grind into powder for a rich seasoning. See Mushroom powder.'],
+['peppers','veg','Bell peppers','Colorful mix for any dish.','','Bell peppers, any color','Seed and dice ½ inch, or slice in strips.','Add to cooking as is, or soak in warm water.',''],
+['onions','veg','Onions','Diced onion, ready any time.','','Onions','Dice ½ inch. Dry them on their own, since the smell spreads to other foods.','Add to cooking as is.','Run onions alone so the smell doesn\'t get into fruit.'],
+['sweetpotato','veg','Sweet potatoes','Mashed or cubed.','','Sweet potatoes, cooked','Mash and spread ½ inch thick, or cut cooked ones into ½-inch cubes.','Add the label water (hot) and stir.',''],
+['greens','veg','Spinach and kale','For smoothies and soups.','','Spinach or kale','Wash, dry and tear into pieces. Remove thick kale stems.','Crumble into soups, sauces and smoothies.','Crush into a powder to sneak greens into anything.'],
+['zucchini','veg','Zucchini','Chips or cooking pieces.','','Zucchini','Slice ¼ inch thick. Season with salt and spices for chips.','Eat dry as chips, or add to soups.',''],
+['tomatoes','veg','Tomato slices','Snack or cook with them.','','Ripe tomatoes, cherry or slicing','Slice ¼ inch thick, or halve cherry tomatoes.','Eat dry, or add to sauces and soups.',''],
+['mixedveg','veg','Mixed vegetables','Easiest run there is.','','Frozen mixed vegetables','Pour straight from the bag into trays in one layer.','Add to soups, or add the label water (hot).',''],
+// ---------- dairy and eggs ----------
+['eggs','dairy','Raw egg powder','Real eggs for baking and scrambles.','eggs','Eggs, raw','Whisk well, or blend. Pour into trays about ½ inch deep.|Pre-freeze to avoid spills.|After drying, blend into powder.','About 2 tbsp powder plus 2 tbsp water equals 1 large egg. Cook rehydrated eggs fully, like fresh raw eggs.','Use the app to find the exact water for each bag of egg powder.'],
+['yogurtbites','dairy','Yogurt drops','Melts in your mouth.','yogurt','Yogurt, any flavor (Greek works great)','Pipe small dots onto lined trays.|Pre-freeze.','Eat dry.','Mix in pureed fruit for colorful drops.'],
+['milk','dairy','Milk powder','Shelf-stable milk for baking and drinks.','milk','Milk (low-fat keeps longest)','Pour into trays no deeper than ½ inch and pre-freeze.|Blend into powder after drying.','Add the label water (cold) and whisk well.','Whole milk works, but skim and low-fat milk keep much longer.'],
+['cheese','dairy','Shredded cheese','For casseroles and toppings.','cheese','Cheddar, mozzarella or similar, shredded','Spread shreds loosely in one layer.|Blot any oil that beads up after drying.','Mist with water or add straight to hot dishes.','Cheese is fatty. Eat it within a couple of years for best taste.'],
+['sourcream','dairy','Sour cream powder','Base for dips and seasonings.','','Sour cream','Spread ¼ inch thick on lined trays.|Blend into powder after drying.','Mix with a little cold water to make sour cream again.',''],
+['cottage','dairy','Cottage cheese','Protein for camping meals.','','Cottage cheese, low-fat','Spread ½ inch thick.','Add the label water (cold) and stir.',''],
+['icecream','dairy','Ice cream bites','Space-food style treat.','','Ice cream, firm|Ice cream sandwiches','Scoop small balls or cut sandwiches into pieces. Work fast and keep everything frozen.|Pre-freeze trays first.','Eat dry. Don\'t rehydrate.','Ice cream can puff or melt. Keep it very cold going in.'],
+// ---------- drink mixes ----------
+['smoothie','drinks','Smoothie melts','Blend, dry and drink later.','','2 cups mixed fruit|1 banana|1 cup yogurt','Blend until smooth.|Pour into silicone molds or ½ inch deep on lined trays. Pre-freeze.','Drop a few melts into milk or water and blend, or eat dry as a snack.','Popping them out of silicone molds is easier when frozen.'],
+['coffee','drinks','Instant coffee','Your favorite brew, instant.','','Strong brewed coffee or cold brew concentrate','Pour into trays ½ inch deep and pre-freeze.|Crush into powder after drying.','Stir 1 to 2 tsp into a cup of hot water. Adjust to taste.','Brew it strong. The stronger it is, the less powder you need.'],
+['lemonade','drinks','Lemonade powder','Sunshine in a jar.','','Fresh lemon juice|Zest of the lemons','Mix juice and zest. Pour ¼ to ½ inch deep and pre-freeze.|Run extra dry time. Citrus juice can stay tacky.|Blend into powder.','Stir 1 to 2 tsp powder and sugar to taste into a glass of cold water.','Add sugar when you mix the drink. Sugary juice stays sticky.'],
+['ojpowder','drinks','Orange juice powder','Juice without the jug.','','Orange juice, no pulp','Pour shallow into trays and pre-freeze.|Run extra dry time, then blend into powder.','Stir 2 to 3 tsp into a glass of cold water.','Store with a fresh oxygen absorber. The powder clumps if it gets damp.'],
+['cocoa','drinks','Hot cocoa mix','Uses your own milk powder.','','1 cup freeze-dried milk powder (see Milk powder)|½ cup cocoa powder|½ cup sugar|Pinch of salt','Freeze-dry the milk first.|Blend the dry milk powder with the cocoa, sugar and salt.','Stir 3 tbsp into a mug of hot water.','Add mini freeze-dried marshmallows for fun.'],
+['chai','drinks','Instant chai','Spiced tea, ready in seconds.','','4 cups strong black tea|Cinnamon stick, ginger, cloves, cardamom|Milk (optional)','Simmer tea with the spices 10 minutes. Strain. Add milk if you like.|Pour shallow into trays, pre-freeze and run.|Crush into powder.','Stir 1 to 2 tsp into hot water. Sweeten to taste.',''],
+['electrolyte','drinks','Watermelon-lime electrolyte mix','A light, salty-sweet sports drink.','','4 cups watermelon juice|Juice of 2 limes|¼ tsp salt','Blend watermelon and strain. Stir in lime juice and salt.|Pour shallow, pre-freeze, run and powder.','Stir 1 to 2 tbsp into a bottle of cold water.','Great for hot days in the garden.'],
+['greensmoothie','drinks','Green smoothie powder','Greens without the blender mess.','','2 cups spinach|1 cup pineapple|1 banana|1 cup water','Blend until smooth.|Pour shallow, pre-freeze, run and powder.','Shake 2 tbsp into water, milk or juice.',''],
+['broth','drinks','Bone broth powder','Sippable broth anywhere.','soup','Bone broth or stock','Chill and lift off all the fat.|Pour shallow, pre-freeze, run and powder.','Stir about 1 tbsp into a cup of hot water. Taste and adjust.','Removing the fat is key. Fatty broth won\'t keep.'],
+['strawmilk','drinks','Strawberry milk powder','Kids love it.','','2 cups strawberries|2 cups milk|Sugar to taste (optional)','Blend smooth. Pour shallow and pre-freeze.|Run, then crush into powder.','Stir 2 to 3 tbsp into cold water and shake well.',''],
+['icedtea','drinks','Iced tea powder','Instant iced tea with lemon.','','Strong brewed tea|Lemon juice','Mix tea with a little lemon juice.|Pour shallow, pre-freeze, run and powder.','Stir 1 tsp into a glass of cold water. Sweeten to taste.',''],
+['lassi','drinks','Mango lassi melts','Creamy, tangy and sweet.','','2 cups mango|1 cup plain yogurt|Pinch of cardamom','Blend smooth. Pipe or pour into molds.|Pre-freeze and run.','Blend a few melts with milk, or eat dry.',''],
+// ---------- spices and herbs ----------
+['herbs','spices','Fresh herbs','Basil, parsley, cilantro, dill, chives.','','Fresh soft herbs','Wash and dry well. Pull leaves from thick stems.|Spread loosely. They barely weigh anything.|Crumble and store in small jars.','Use like dried herbs, about a third as much as fresh.','Freeze-dried herbs keep their color and taste much better than air-dried.'],
+['garlic','spices','Garlic powder','Better than store-bought.','','Garlic cloves, peeled','Mince or slice thin.|Dry on their own, since the smell spreads.|Blend into powder or leave as granules.','Use like store-bought garlic powder.',''],
+['onionpowder','spices','Onion powder','Sweet, strong onion flavor.','','Onions','Dice small. Run alone.|Blend into powder.','Use like store-bought onion powder.',''],
+['ginger','spices','Ginger','Grated ginger, ready anytime.','','Fresh ginger root','Peel and grate, or blend with a splash of water.|Drop teaspoon-size dots on lined trays.','Use dots in cooking, or crush into powder.',''],
+['hotpepper','spices','Hot pepper powder','Jalapeño, habanero, any heat.','','Hot peppers','Wear gloves. Slice into rings, seeds in or out.|Dry, then blend into powder. Open the lid away from your face.','Use a pinch at a time.','Smoked or roasted peppers make a great homemade chipotle powder.'],
+['tomatopowder','spices','Tomato powder','Instant sauce, soup and paste.','','Tomato paste','Spread ⅛ to ¼ inch thick on lined trays.|Break up and blend into powder.','1 tbsp powder plus 1 tbsp water makes paste. Add more water for sauce.',''],
+['zest','spices','Citrus zest','Lemon, lime and orange.','','Citrus fruit','Zest the colored peel only. Skip the bitter white pith.|Spread thin.','Use in baking, rubs and drinks.',''],
+['sourcreamonion','spices','Sour cream and onion seasoning','For popcorn, chips and dips.','','1 cup sour cream powder|2 tbsp onion powder|1 tbsp dried chives|1 tsp salt|½ tsp garlic powder','Freeze-dry the sour cream, onion and chives first.|Blend everything into a fine powder.','Shake on warm popcorn or mix with sour cream for dip.',''],
+['cheesepowder','spices','Cheese powder','Popcorn topping and mac sauce.','cheese','Sharp cheddar, finely shredded','Spread thin. Blot any oil after drying.|Blend into powder.','Sprinkle on popcorn, or whisk into warm milk for a sauce.','Keep in the freezer once opened. It\'s fatty.'],
+['ranch','spices','Ranch dip mix','Homemade ranch with real buttermilk.','','2 cups buttermilk|2 tbsp dried parsley and dill|1 tbsp onion powder|1 tsp garlic powder|1 tsp salt, ½ tsp pepper','Freeze-dry the buttermilk and blend into powder.|Mix with the herbs and spices.','Stir 2 tbsp mix into 1 cup sour cream, or add milk and mayo for dressing.',''],
+['mushroompowder','spices','Mushroom powder','Big savory flavor.','','Mushrooms, any kind','Slice and freeze-dry.|Blend into a fine powder.','Stir into soups, gravies and rubs.',''],
+['pumpkin','spices','Pumpkin powder','For pies, bread and lattes.','','Pumpkin puree','Spread ¼ inch thick and pre-freeze.|Blend into powder.','Mix 1 part powder with about 3 parts water for puree. Check the label for exact water.',''],
+// ---------- snacks and treats ----------
+['skittles','snacks','Puffed candy','Fruit candies puff up and crunch.','','Hard-shell fruit candy (Skittles and similar)','Spread on lined trays with lots of space. They puff up 2 to 3 times.|Use a warm or candy setting if your dryer has one. Runs are short, often a few hours.','Eat dry.','Not every candy works. Hard candy and chocolate don\'t. Try a small handful first.'],
+['taffy','snacks','Saltwater taffy','Puffs into airy clouds.','','Saltwater taffy, unwrapped','Cut pieces in half. Space them far apart.|Use a warm or candy setting.','Eat dry.',''],
+['marshmallows','snacks','Marshmallows','Crunchy cocoa toppers.','','Mini or large marshmallows','Cut large ones in half. Spread with space.','Eat dry, or float on hot cocoa.',''],
+['gummies','snacks','Gummy candy','Some puff, some don\'t.','','Gummy worms, sour belts and similar','Cut into pieces and space well.|Use a warm or candy setting.','Eat dry.','Results vary by brand. Experiment with a small batch.'],
+['cheesecake','snacks','Cheesecake bites','Rich, crunchy dessert.','','Baked cheesecake, chilled','Cut into 1-inch cubes and pre-freeze.','Eat dry.','Dip dried bites in melted chocolate right before serving.'],
+['cookiedough','snacks','Cookie dough bites','Edible, egg-free dough.','','Edible cookie dough made with heat-treated flour and no raw egg','Roll into small balls and pre-freeze.','Eat dry.','Use heat-treated flour. Raw flour can carry germs.'],
+['bark','snacks','Yogurt fruit bark','Pretty and kid-friendly.','yogurt','2 cups Greek yogurt|1 tbsp honey (just a little)|Berries and sliced fruit','Spread yogurt ¼ inch thick on a lined tray and press fruit on top.|Pre-freeze, run and break into pieces.','Eat dry.','Keep the honey to a little. Too much sugar stays sticky.'],
+['pudding','snacks','Pudding bites','Chocolate, vanilla, any flavor.','','Prepared pudding','Pipe dots or pour into small molds. Pre-freeze.','Eat dry.',''],
+['keylime','snacks','Key lime pie bites','Tart, creamy crunch.','','Key lime pie, chilled','Cut into small squares, crust and all. Pre-freeze.','Eat dry.',''],
+// ---------- pet treats ----------
+['petchicken','pets','Chicken bites','Single-ingredient dog and cat treats.','chicken','Chicken breast, raw or cooked','Cut into ½-inch cubes. Spread on trays and pre-freeze.','Serve dry as a treat.','Raw meat stays raw after freeze-drying. Handle like raw meat, or cook it first.'],
+['petliver','pets','Liver bits','A favorite training treat.','','Beef or chicken liver','Cut into ½-inch pieces. Spread and pre-freeze.','Serve dry. Break into small pieces.','Liver is rich. Give a few at a time.'],
+['petsweetpotato','pets','Sweet potato chews','Plant-based dog treat.','','Sweet potatoes, cooked','Slice ¼ inch thick.','Serve dry.','']
+];
+// freeze-drying basics shown above the recipes
+const BASICS=[
+ ['Cook meats and meals first','Freeze-drying doesn\'t kill germs. Cook meals, meats and eggs fully, or treat raw food as raw when you use it.'],
+ ['Keep fat low','Fat doesn\'t dry and goes rancid in storage. Use lean meat, drain and rinse ground meat, skim broths and go light on butter and oil.'],
+ ['Cut small and spread thin','Pieces about ½ inch, in a layer no deeper than the tray rim. Thick pieces and deep trays take much longer and may stay wet inside.'],
+ ['Pre-freeze when you can','Freezing full trays first shortens the run and stops liquids from spilling.'],
+ ['Use liners for sticky foods','Parchment or silicone liners keep fruit, sauces and candy from sticking.'],
+ ['Run strong smells alone','Onions, garlic and peppers can flavor fruit dried in the same run.'],
+ ['Check that it\'s dry','No cool spots, no chewy centers. Not sure? Weigh a tray, add dry time and weigh again. The app tells you if it lost more water.'],
+ ['Pack right away','Dry food pulls moisture from the air in minutes. Seal in mylar bags or jars with an oxygen absorber.'],
+ ['Label everything','Food, date and water to add. The app writes the label for you.'],
+ ['Store cool, dark and dry','Heat and light shorten shelf life. Keep bags off the floor and away from mice.'],
+ ['Once opened, use it soon','Reseal with a fresh oxygen absorber, or keep the open bag in the fridge or freezer.'],
+ ['Treat rehydrated food as fresh','Once water is back in, refrigerate and eat it like any fresh food.']
+];
+const AVOID=['Pure fats: butter, oil, lard, mayonnaise','Peanut butter and nut butters (high fat)','Honey, syrup, jam and jelly (stay sticky)','Chocolate (fat, it just melts)','Alcohol (won\'t freeze)','Thick whole fruit with skins, like whole grapes and blueberries, unless cut or pierced'];
+
+/* ---------- recipes ---------- */
+const RF={cat:'all',q:''};
+const favs=()=>new Set(S.favs||[]);
+const RCN=Object.fromEntries(RCAT);
+function rcHTML(r,fv){const [id,c,n,d,f,ing,st,use,tip]=r,on=fv.has(id);
+ return `<div class="rc"><details><summary><b>${esc(n)}<span class="chev" aria-hidden="true">▾</span></b><small>${esc(d)}</small></summary><div class="rb">
+ <h4>You need</h4><ul>${ing.split('|').map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h4>Steps</h4><ol>${st.split('|').map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+ <h4>To use</h4><p>${esc(use)}</p>${tip?`<p class="tipx"><b>Tip:</b> ${esc(tip)}</p>`:''}
+ <div class="bfoot"><button class="pri" data-act="rBatch" data-r="${id}">Start a batch with this</button></div></div></details>
+ <button class="star" data-act="fav" data-r="${id}" aria-pressed="${on}" aria-label="${on?'Remove '+esc(n)+' from favorites':'Add '+esc(n)+' to favorites'}">${on?'★':'☆'}</button></div>`}
+function recipeList(){const fv=favs(),q=RF.q.toLowerCase().trim();
+ let rows=RCP.filter(r=>(RF.cat==='all'||(RF.cat==='fav'?fv.has(r[0]):r[1]===RF.cat))&&(!q||[r[2],r[3],r[5],RCN[r[1]]].join(' ').toLowerCase().includes(q)));
+ if(!rows.length)return RF.cat==='fav'&&!q?'<p class="hint" style="margin-top:16px">No favorites yet. Tap the ☆ next to any recipe to save it here.</p>':'<p class="hint" style="margin-top:16px">No recipes match that search.</p>';
+ if(RF.cat!=='all')return rows.map(r=>rcHTML(r,fv)).join('');
+ return RCAT.map(([k,l])=>{const g=rows.filter(r=>r[1]===k);return g.length?`<section class="rgrp"><h2>${esc(l)}</h2>${g.map(r=>rcHTML(r,fv)).join('')}</section>`:''}).join('')}
+function chipsHTML(){const nf=(S.favs||[]).length;return [['all','All'],['fav','★ Favorites'+(nf?' ('+nf+')':'')],...RCAT].map(([k,l])=>`<button data-act="rcat" data-v="${k}" aria-pressed="${RF.cat===k}">${esc(l)}</button>`).join('')}
+function renderRecipes(){
+ app.innerHTML=`<h1>Recipes and tips</h1>
+ <p class="lead" style="font-size:18px;max-width:64ch;margin-top:10px">${RCP.length} foods and recipes that freeze-dry well, from meals to drink mixes and seasonings. Tap a recipe to open it, and tap ☆ to save it to your favorites.</p>
+ <details class="basics"><summary class="sumbtn">Freeze-drying basics</summary>
+ <ol class="tips">${BASICS.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')}</ol>
+ <h3>Skip these</h3><ul class="tips">${AVOID.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p class="hint">More on water, packing and rehydrating is in the <button class="link" data-act="guide" style="min-height:0;padding:0;font-size:inherit">Guide</button>. Every dryer is different, so follow your dryer maker's settings.</p></details>
+ <input id="rq" type="search" placeholder="Search recipes or ingredients" aria-label="Search recipes" value="${esc(RF.q)}">
+ <div class="chips" role="group" aria-label="Show">${chipsHTML()}</div>
+ <div id="rlist">${recipeList()}</div>`}
+
 /* ---------- routing ---------- */
 let pending=false;
 function route(){
  const h=location.hash.slice(1),g=h==='guide';
  $('#guide').hidden=!g;app.hidden=g;
- ['#nav-guide','#nav-home','#nav-gear'].forEach(s=>$(s).removeAttribute('aria-current'));
- $(g?'#nav-guide':h==='gear'?'#nav-gear':'#nav-home').setAttribute('aria-current','page');
+ ['#nav-guide','#nav-home','#nav-gear','#nav-recipes'].forEach(s=>$(s).removeAttribute('aria-current'));
+ $(g?'#nav-guide':h==='gear'?'#nav-gear':h==='recipes'?'#nav-recipes':'#nav-home').setAttribute('aria-current','page');
  if(g)return;
  if(h==='gear')return renderGear();
  if(h==='pantry')return renderPantry();
+ if(h==='recipes')return renderRecipes();
  if(h.startsWith('b-')){const b=cur();if(b){S.lastBatch=b.id;return renderBatch(b)}history.replaceState(null,'',' ');}
  renderList();
 }
@@ -862,7 +1056,7 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 let undoSnap=null,tt;
 function toast(msg,canUndo){$('#toast-t').textContent=msg;$('#toast-u').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);
  const hide=()=>{if($('#toast').contains(document.activeElement))tt=setTimeout(hide,2000);else $('#toast').classList.remove('on')};tt=setTimeout(hide,canUndo?10000:3000)}
-function snap(msg){undoSnap={b:JSON.parse(JSON.stringify(S.batches)),g:JSON.parse(JSON.stringify(S.gear??null)),msg}}
+function snap(msg){undoSnap={b:JSON.parse(JSON.stringify(S.batches)),g:JSON.parse(JSON.stringify(gear())),msg}}
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied')}catch(e){$('#dlg-t').value=text;$('#dlg').showModal();$('#dlg-t').select()}}
 $('#dlg-c').addEventListener('click',()=>$('#dlg').close());
 
@@ -871,6 +1065,7 @@ function ctx(el){const b=cur();const sec=el.closest('[data-i]');const it=b&&sec?
 app.addEventListener('input',e=>{
  const el=e.target;
  if(el.id==='q'){S.q=el.value;$('#blist').innerHTML=cards();saveLocal();return}
+ if(el.id==='rq'){RF.q=el.value;$('#rlist').innerHTML=recipeList();return}
  if(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='radio')return;
  if(el.dataset.pf){if(el.tagName==='SELECT')return;gearTouch();const p=S.gear.pump=S.gear.pump||{};const n=parseInt(el.value,10);p[el.dataset.pf]=isFinite(n)&&n>0?n:null;delete p.snooze;
   const o=oilState(),st=$('#pump-st');if(st&&o){const tmp=document.createElement('div');tmp.innerHTML=pumpHTML();st.innerHTML=tmp.querySelector('#pump-st').innerHTML}
@@ -885,7 +1080,7 @@ app.addEventListener('input',e=>{
  const {b,it}=ctx(el);if(!b)return;
  if(el.dataset.bf){b[el.dataset.bf]=el.value;touch(b);refreshRun(b);if(el.id==='bd'){const y=+String(el.value).slice(0,4);$('#bd-warn').textContent=el.value&&(y<2000||y>2100)?'Check the year.':''}return}
  if(!it)return;const f=el.dataset.f;
- if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=parse(el.value);if(f==='tare'&&t.tare!=null)S.tare=t.tare}
+ if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=parse(el.value);if(f==='tare'&&t.tare!=null)S.tare=t.tare;if(f==='after'&&t.after!=null&&!b.ranAt)b.ranAt=Date.now()}
  else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;if(el.dataset.p){g.parts=g.parts||{};g.parts[el.dataset.p]=parse(el.value)}else if(f==='label')g.label=el.value;else g[f]=parse(el.value)}
  else if(f==='name'){it.name=el.value;if(!it.food||it.foodAuto){const m=guessFood(el.value),sel=document.getElementById(`i-${it.id}-food`);it.food=m?m[0]:'';it.foodAuto=!!m;if(sel)sel.value=it.food}}
  else if(f==='calc')it.calc=parse(el.value);
@@ -894,7 +1089,7 @@ app.addEventListener('input',e=>{
 app.addEventListener('change',e=>{
  const el=e.target,box=el.type==='checkbox',rad=el.type==='radio';if(el.tagName!=='SELECT'&&!box&&!rad)return;
  if(el.id==='pump-type'){gearTouch();const p=S.gear.pump=S.gear.pump||{};p.type=el.value||null;
-  if(p.type==='oil'&&!p.from){const r=ran();p.from=Date.now();p.seen=r;p.fseen=r;if(p.every==null)p.every=20}
+  if(p.type==='oil'&&!p.from){p.from=Date.now();p.ids=[];p.fids=[];if(p.every==null)p.every=20}
   render();$('#pump-type')?.focus();return}
  if(el.dataset.gt||el.dataset.gs)return;
  if(el.dataset.bf){const b=cur();if(b){b[el.dataset.bf]=el.value;touch(b);refreshRun(b)}return}
@@ -928,9 +1123,18 @@ document.addEventListener('click',e=>{
  if(act==='newBatch'||act==='example'){const b=act==='example'?example():newBatch();S.batches.push(b);touch(b);go('b-'+b.id);if(act==='newBatch')setTimeout(()=>$('#bn')?.focus(),60);return}
  if(act==='gear')return go('gear');
  if(act==='pantry')return go('pantry');
- if(act==='oilDone'||act==='filterDone'||act==='oilLater'){gearTouch();const p=S.gear.pump=S.gear.pump||{},r=ran();
+ if(act==='recipes')return go('recipes');
+ if(act==='rcat'){RF.cat=a.dataset.v;$('#rlist').innerHTML=recipeList();document.querySelectorAll('[data-act=rcat]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===RF.cat));return}
+ if(act==='fav'){const id=a.dataset.r,f=favs();f.has(id)?f.delete(id):f.add(id);S.favs=[...f];S.favAt=Date.now();saveLocal();queuePrefs();
+  const on=f.has(id),n=RCP.find(r=>r[0]===id)?.[2]||'';
+  if(RF.cat==='fav'){$('#rlist').innerHTML=recipeList()}else{a.setAttribute('aria-pressed',on);a.textContent=on?'★':'☆';a.setAttribute('aria-label',(on?'Remove ':'Add ')+n+(on?' from':' to')+' favorites')}
+  const fc=document.querySelector('[data-act=rcat][data-v=fav]');if(fc)fc.textContent='★ Favorites'+(f.size?' ('+f.size+')':'');
+  toast(on?'Added to favorites':'Removed from favorites');return}
+ if(act==='rBatch'){const r=RCP.find(x=>x[0]===a.dataset.r);if(!r)return;const b=newBatch();b.items[0].name=r[2];if(FM[r[4]])b.items[0].food=r[4];b.notes='Recipe: '+r[2];
+  S.batches.push(b);touch(b);return go('b-'+b.id)}
+ if(act==='oilDone'||act==='filterDone'||act==='oilLater'){gearTouch();const p=S.gear.pump=S.gear.pump||{};
   if(act==='oilLater'){p.snooze=oilState().since;return render()}
-  if(act==='oilDone'){p.seen=r;p.oilAt=Date.now()}p.fseen=r;p.fAt=Date.now();delete p.snooze;
+  if(act==='oilDone'){p.ids=[];p.oilAt=Date.now()}p.fids=[];p.fAt=Date.now();delete p.snooze;delete p.seen;delete p.fseen;
   toast(act==='oilDone'?'Oil change saved. Counting starts over.':'Saved. Counting starts over.');return render()}
  if(act==='used'||act==='unused'){const pb=S.batches.find(x=>x.id===a.dataset.b),pg=pb?.items.flatMap(i=>i.bags).find(x=>x.id===a.dataset.g);if(!pg)return;
   snap();if(act==='used')pg.used=Date.now();else delete pg.used;touch(pb);toast(act==='used'?'Moved to Used':'Put back on the shelf',act==='used');return render()}
@@ -940,16 +1144,19 @@ document.addEventListener('click',e=>{
   if(navigator.canShare?.({files:[f]})){navigator.share({files:[f],title:'Freeze dry log backup'}).then(done,e=>{if(e?.name!=='AbortError')dl()});return}
   function dl(){const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done()}
   dl();return}
- if(act==='backup'){const data={app:'freeze-dry-log',v:1,at:Date.now(),unit:S.unit,gear:S.gear,batches:S.batches.filter(b=>!b.example).map(clean)};S.lastBackup=Date.now();saveLocal();setTimeout(()=>{if(!location.hash||location.hash==='#')render();else if(location.hash==='#gear')set('lastbk',bkText())},0);return copy(backupText(data),'Backup copied. Paste it into an email or text to yourself.')}
+ if(act==='backup'){const data={app:'freeze-dry-log',v:1,at:Date.now(),unit:S.unit,gear:S.gear,favs:S.favs||[],batches:S.batches.filter(b=>!b.example).map(clean)};S.lastBackup=Date.now();saveLocal();setTimeout(()=>{if(!location.hash||location.hash==='#')render();else if(location.hash==='#gear')set('lastbk',bkText())},0);return copy(backupText(data),'Backup copied. Paste it into an email or text to yourself.')}
  if(act==='restore'){let d;try{const v=$('#rs').value;d=JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1))}catch(e){return toast('That doesn\'t look like a backup. Paste the whole thing.')}
   if(!d||d.app!=='freeze-dry-log'||!Array.isArray(d.batches))return toast('That doesn\'t look like a backup from this app.');
-  let n=0;d.batches.forEach(r=>{if(!r||!r.id||!Array.isArray(r.items))return;const i=S.batches.findIndex(x=>x.id===r.id);
-   if(i<0){S.batches.push(r);n++}else if((r.updatedAt||0)>(S.batches[i].updatedAt||0)){S.batches[i]=r;n++}
-   S.del=S.del.filter(x=>x!==r.id);touch(S.batches.find(x=>x.id===r.id))});
-  if(d.gear&&(!S.gear||(d.gear.updatedAt||0)>(S.gear.updatedAt||0))){S.gear=d.gear;gearTouch()}
+  let n=0;const put=r=>{delete r._s;n++;lastEdit[r.id]=Date.now();queue(r)};
+  d.batches.forEach(r=>{if(!validB(r))return;const i=S.batches.findIndex(x=>x.id===r.id);
+   if(i<0){S.batches.push(r);put(r)}else if((r.updatedAt||0)>(S.batches[i].updatedAt||0)){S.batches[i]=r;put(r)}
+   S.del=S.del.filter(x=>x!==r.id)});
+  if(d.gear&&Array.isArray(d.gear.trays)&&Array.isArray(d.gear.storage)&&(!S.gear||(d.gear.updatedAt||0)>(S.gear.updatedAt||0))){d.gear.storage.forEach(x=>{x.cc=parseInt(x.cc,10)||null});S.gear=d.gear;gearTouch()}
+  if(Array.isArray(d.favs)&&d.favs.length){S.favs=[...new Set([...(S.favs||[]),...d.favs])];S.favAt=Date.now();queuePrefs()}
   if(d.unit&&U[d.unit])S.unit=d.unit;saveLocal();$('#rs').value='';toast(`Restored ${n} batch${n===1?'':'es'}${d.at?' from your backup of '+new Date(d.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}.`);S.lastBackup=Math.max(S.lastBackup||0,d.at||0);return setUnit(S.unit)}
- if(act==='undo'){if(!undoSnap)return;const ids=new Set(undoSnap.b.map(x=>x.id));S.batches=undoSnap.b;S.del=S.del.filter(id=>!ids.has(id));S.batches.forEach(touch);
-  if(JSON.stringify(undoSnap.g)!==JSON.stringify(S.gear??null)&&undoSnap.g){S.gear=undoSnap.g;gearTouch()}
+ if(act==='undo'){if(!undoSnap)return;const was=new Map(S.batches.map(x=>[x.id,JSON.stringify(x)]));S.batches=undoSnap.b;const ids=new Set(S.batches.map(x=>x.id));S.del=S.del.filter(id=>!ids.has(id));
+  S.batches.forEach(x=>{if(!was.has(x.id)){delete x._s;touch(x);clearTimeout(timers[x.id]);write(x.id)}else if(was.get(x.id)!==JSON.stringify(x))touch(x)});
+  if(undoSnap.g&&JSON.stringify(undoSnap.g)!==JSON.stringify(gear())){S.gear=undoSnap.g;gearTouch()}saveLocal();
   undoSnap=null;$('#toast').classList.remove('on');return render()}
  if(act==='gAddT'||act==='gAddS'){gearTouch();if(act==='gAddT')S.gear.trays.push({id:nid(),name:'Tray '+(S.gear.trays.length+1),weight:null,withLid:null});else S.gear.storage.push({id:nid(),name:'New container',weight:null,cc:null});render();
   const r=[...app.querySelectorAll(act==='gAddT'?'input[data-gt][data-f=name]':'input[data-gs][data-f=name]')].pop();r?.focus();r?.select();return}
@@ -1001,6 +1208,9 @@ $('#pl-food').addEventListener('change',plan);$('#pl-wet').addEventListener('inp
 const syncEl=$('#sync');
 function setSync(s){syncEl.textContent={cloud:'Saved to your account, so your batches follow you to other devices.',device:'Saved on this device. To keep a copy, use Back up in My equipment (bottom of that page).',slow:'Still connecting to your account. Your changes are saved on this device meanwhile.',error:'Saved on this device. To keep a copy, use Back up in My equipment.'}[s]||s}
 let col=null;const timers={},chain={};
+const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v);
+function validB(r){return !!r&&okId(r.id)&&Array.isArray(r.items)&&r.items.every(it=>it&&okId(it.id)&&Array.isArray(it.trays)&&Array.isArray(it.bags)
+ &&it.trays.every(t=>t&&okId(t.id)&&(t.kind==null||okId(t.kind)))&&it.bags.every(g=>g&&okId(g.id)&&(g.storage==null||g.storage===''||okId(g.storage))&&Object.keys(g.parts||{}).every(okId)))}
 const clean=b=>{const o=JSON.parse(JSON.stringify(b));delete o._s;o.kind='batch';return o};
 function queue(b){if(!col)return;clearTimeout(timers[b.id]);timers[b.id]=setTimeout(()=>write(b.id),700)}
 function write(id){const b=S.batches.find(x=>x.id===id);if(!b||!col)return;const data=clean(b);
@@ -1009,9 +1219,13 @@ function remove(id){if(!col)return;clearTimeout(timers[id]);chain[id]=(chain[id]
 let gT;
 function queueGear(){if(!col||!S.gear)return;clearTimeout(gT);gT=setTimeout(()=>{const data={...JSON.parse(JSON.stringify(S.gear)),kind:'gear',id:'equipment'};
  chain.equipment=(chain.equipment||Promise.resolve()).then(()=>col.doc('equipment').set(data)).then(()=>setSync('cloud')).catch(()=>setSync('error'))},700)}
+let pT;
+function queuePrefs(){if(!col)return;clearTimeout(pT);pT=setTimeout(()=>{chain.prefs=(chain.prefs||Promise.resolve()).then(()=>col.doc('prefs').set({kind:'prefs',id:'prefs',favs:S.favs||[],updatedAt:S.favAt||0})).catch(()=>{})},700)}
 function onRemote(s){
  const cache=!!s.metadata?.fromCache,R=new Map();let RG=null;
- s.docs.forEach(d=>{const x=d.data();if(x&&x.kind==='batch'&&x.id)R.set(x.id,x);else if(x&&x.kind==='gear')RG=x});
+ let RP=null;s.docs.forEach(d=>{const x=d.data();if(x&&x.kind==='batch'&&validB(x))R.set(x.id,x);else if(x&&x.kind==='gear')RG=x;else if(x&&x.kind==='prefs')RP=x});
+ if(RP&&(RP.updatedAt||0)>(S.favAt||0)&&Array.isArray(RP.favs)){S.favs=RP.favs;S.favAt=RP.updatedAt;saveLocal();if(location.hash==='#recipes')softRender()}
+ else if(!cache&&(S.favAt||0)>(RP?.updatedAt||0))queuePrefs();
  let gch=false;
  if(RG){if((RG.updatedAt||0)>(S.gear?.updatedAt||0)&&Date.now()-gearEdit>3000){const g=JSON.parse(JSON.stringify(RG));delete g.kind;delete g.id;S.gear=g;gch=true}
   else if(S.gear&&(S.gear.updatedAt||0)>(RG.updatedAt||0))queueGear()}
