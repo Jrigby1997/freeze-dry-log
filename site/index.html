@@ -323,7 +323,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-
 .tipb{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px 6px 11px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--wat);font-weight:700;text-decoration:none;box-shadow:0 1px 2px var(--shc)}
 .tipb svg{width:17px;height:17px;flex:none}
 .tipb:hover{border-color:var(--pri);background:var(--frost)}
-.tipjar small{font-size:13px}.tipjar small a{color:inherit;text-underline-offset:2px}
+.tipjar small{font-size:13px}.tipjar small .link{min-height:0;padding:0;font-size:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px}
 .tipjar small:empty{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;align-items:center;gap:12px;font-weight:600;z-index:9;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #toast.on{display:flex}
@@ -467,10 +467,10 @@ const gear=()=>S.gear||DEF_GEAR;
 const trayP=id=>gear().trays.find(x=>x.id===id);
 const storP=id=>gear().storage.find(x=>x.id===id);
 const SITE=true; // true in the stand-alone website copy
-// Tip link: phones get a direct link to the Venmo app (a real tap, no redirect), plus a small web link.
-if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){const v=document.getElementById('venmo');
- v.href='venmo://paycharge?txn=pay&recipients=Jeremiah-Rigby&note='+encodeURIComponent('Mylar bags');v.target='_top';v.removeAttribute('rel');
- document.getElementById('venmo-alt').innerHTML='Opens Venmo · <a href="https://venmo.com/u/Jeremiah-Rigby" target="_blank" rel="noopener">or the website</a>'}
+// Tip link: Venmo's own profile link (opens the app where the phone allows, else the website). No app-scheme
+// link: Venmo's pay hand-off sends people back here after they log in. The name can also be copied to search in Venmo.
+document.getElementById('venmo-alt').innerHTML='<button type="button" class="link" id="venmo-copy">Copy @Jeremiah-Rigby</button> to find me in Venmo';
+document.getElementById('venmo-copy').addEventListener('click',()=>copy('@Jeremiah-Rigby','Copied. Paste it in Venmo\'s search.'));
 const KEY='fdlog.v1';
 const $=s=>document.querySelector(s);
 const app=$('#app');
