@@ -117,6 +117,7 @@ main{padding-top:24px;padding-bottom:60px}
 .btotal small{color:var(--mut);font-size:13px}
 .btotal .wtr{color:var(--wat)}
 @media(max-width:600px){.btotal{grid-template-columns:1fr 1fr;padding:14px 16px}}
+.btotal.pre{grid-template-columns:1fr 1fr;max-width:620px}
 
 /* a food (card) */
 .item{border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.6vw,26px);margin-top:18px;background:var(--card);box-shadow:0 1px 2px var(--shc),0 8px 24px var(--shc)}
@@ -159,6 +160,11 @@ main{padding-top:24px;padding-bottom:60px}
 .seg input:focus-visible+span{outline:3px solid var(--wat);outline-offset:-3px}
 .seg.ask{border-color:var(--wat);box-shadow:0 0 0 3px var(--watbg)}.seg:has(input:checked){box-shadow:none}
 .askt{color:var(--wat);font-weight:700}
+.tgrid.pre{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:620px}
+@media(max-width:820px){.tgrid.pre .tk{grid-column:auto}}
+.stage{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin:16px 0 4px;padding:16px 20px;background:var(--frost);border:1px solid var(--line);border-radius:16px}
+.stage b{font-size:17px}.stage p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.nextrow .alt{display:block;margin:14px auto 0;min-height:0;font-size:14px}
 .dchk:empty{display:none}.dchk{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .dchk>.link{padding:0;min-height:32px;font-size:14px;text-align:left}
 .dchk .f{max-width:240px}
@@ -192,6 +198,7 @@ main{padding-top:24px;padding-bottom:60px}
 .lid input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--pri);flex:none}
 
 /* summaries */
+.sum:empty{display:none}
 .sum{margin-top:16px;padding:18px;border-radius:16px;background:var(--frost)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .k span{display:block;font-size:13px;font-weight:600;color:var(--mut)}
@@ -598,7 +605,7 @@ function cards(){
  return rows.map(b=>{const s=bstats(b);const foods=b.items.map(i=>i.name||'Unnamed food').join(', ');
   return `<button class="bcard" data-act="open" data-b="${esc(b.id)}"><strong>${esc(b.name||b.items.map(i=>i.name).filter(Boolean).join(', ')||'Untitled batch')}</strong><span class="d">${esc(fdate(b.date))}</span>
   <div class="foods">${esc(foods)}</div>
-  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span>${runMin(b)>0?`<span>${hm(runMin(b))} run</span>`:''}</div></button>`}).join('');
+  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':isPre(b)&&b.items.some(it=>it.trays.some(t=>t.before!=null))?'<b>In the dryer</b> · add after weights':'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span>${runMin(b)>0?`<span>${hm(runMin(b))} run</span>`:''}</div></button>`}).join('');
 }
 const TRAYART=`<svg viewBox="0 0 400 300" role="img" aria-label="A freeze dryer tray of sliced strawberries with water drops lifting off">
  <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f7"/><stop offset="1" stop-color="#b9c9d6"/></linearGradient></defs>
@@ -629,6 +636,10 @@ function renderList(){
 }
 
 /* ---------- batch view ---------- */
+// a batch starts with before weights only; after weights open later (or right away with 'Add after weights now')
+let PRE=false;
+const isPre=b=>!b.aft&&!b.example&&!b.items.some(it=>it.trays.some(t=>t.after!=null));
+const beforeDone=b=>b.items.every(it=>it.trays.length&&it.trays.every(t=>t.before!=null&&t.lidB!=null));
 function fld(id,label,g,attrs){return `<label class="f"><span>${label}</span><span class="in"><input id="${id}" aria-label="${label}" inputmode="decimal" autocomplete="off" placeholder="0" ${attrs} value="${inVal(g)}"><i>${UL[un()]}</i></span></label>`}
 function trayItemHTML(it,ix){
  const fo='<option value="">Food type (optional)</option>'+FOODS.map(f=>`<option value="${f[0]}"${it.food===f[0]?' selected':''}>${esc(f[1])}</option>`).join('');
@@ -639,14 +650,14 @@ function trayItemHTML(it,ix){
   const lidBox=(f,on)=>`<div class="seg${on===null?' ask':''}" role="radiogroup" aria-label="Lid when weighed ${f==='lidB'?'before':'after'} drying">${[[0,'No lid'],[1,'Lid on']].map(([v,l])=>`<label><input type="radio" name="${t.id}-${f}" id="t-${t.id}-${f}-${v}" data-t="${t.id}" data-f="${f}" value="${v}"${on!==null&&!!on===!!v?' checked':''}><span>${l}</span></label>`).join('')}</div>`;
   return `<div class="trow">
   <div class="thd"><button class="tn tog" data-act="tog" data-t="${t.id}" aria-expanded="true" aria-label="Tray ${i+1}, tap to fold up">Tray ${i+1} <span class="chev" aria-hidden="true">▴</span></button><button class="x" data-act="delTray" data-t="${t.id}" aria-label="Remove tray ${i+1}">×</button></div>
-  <div class="tgrid"><div class="tk"><label class="f"><span>Tray</span><select id="t-${t.id}-kind" data-t="${t.id}" data-f="kind">${to}</select></label>
+  <div class="tgrid${PRE?' pre':''}"><div class="tk"><label class="f"><span>Tray</span><select id="t-${t.id}-kind" data-t="${t.id}" data-f="kind">${to}</select></label>
   ${custom?fld(`t-${t.id}-tare`,'Empty tray, no lid',t.tare,`data-t="${t.id}" data-f="tare"`):''}
   ${custom&&(t.lidB||t.lidA)?fld(`t-${t.id}-tareLid`,'Empty tray with lid',t.tareLid,`data-t="${t.id}" data-f="tareLid"`):''}</div>
   <div class="tbw">${fld(`t-${t.id}-before`,'Before drying',t.before,`data-t="${t.id}" data-f="before"`)}${lidBox('lidB',t.lidB)}<small class="echo" id="e-${t.id}-b"></small></div>
-  <div class="taw">${fld(`t-${t.id}-after`,'After drying',t.after,`data-t="${t.id}" data-f="after"`)}${lidBox('lidA',t.lidA)}<small class="echo" id="e-${t.id}-a"></small></div>
+  ${PRE?'':`<div class="taw">${fld(`t-${t.id}-after`,'After drying',t.after,`data-t="${t.id}" data-f="after"`)}${lidBox('lidA',t.lidA)}<small class="echo" id="e-${t.id}-a"></small></div>
   <div class="tres"><div class="out ow"><span>Water removed</span><output id="o-${t.id}-w"></output></div>
-  <div class="out od"><span>Dry food</span><output id="o-${t.id}-d"></output></div></div></div>
-  <div class="dchk" id="dw-${t.id}">${t.chkOpen||t.check!=null?`${fld(`t-${t.id}-check`,'Weighed again (same lid as after)',t.check,`data-t="${t.id}" data-f="check"`)}<div class="res" id="dc-${t.id}"></div>`:''}</div>
+  <div class="out od"><span>Dry food</span><output id="o-${t.id}-d"></output></div></div>`}</div>
+  ${PRE?'':`<div class="dchk" id="dw-${t.id}">${t.chkOpen||t.check!=null?`${fld(`t-${t.id}-check`,'Weighed again (same lid as after)',t.check,`data-t="${t.id}" data-f="check"`)}<div class="res" id="dc-${t.id}"></div>`:''}</div>`}
  </div>`}).join('');
  const anyOpen=it.trays.some(t=>!t.c);
  return `<section class="item" data-i="${it.id}">
@@ -656,7 +667,7 @@ function trayItemHTML(it,ix){
    <button class="x" data-act="delItem" aria-label="Remove this food">×</button>
   </div>
   <div class="shead"><h3>Trays</h3>${it.trays.length>1?`<button class="link" data-act="foldAll" data-k="t" data-v="${anyOpen?1:0}">${anyOpen?'Fold up all':'Open all'}</button>`:''}</div>
-  <p class="hint">Weigh each tray with its food right before drying and again right after. Put every tray of this food here. Tap a tray's name to fold it up.</p>
+  <p class="hint">${PRE?'Weigh each tray with its food right before it goes in the dryer. Put every tray of this food here.':'Weigh each tray again as soon as it comes out of the dryer. Tap a tray\'s name to fold it up.'}</p>
   ${trays}
   <button class="addt" data-act="addTray">+ Add tray</button>
   <div class="sum" id="sum-${it.id}"></div>
@@ -706,20 +717,21 @@ function bagItemHTML(it,ix){
 const TAB={};
 function tabOf(b){if(TAB[b.id])return TAB[b.id];const all=b.items.flatMap(it=>{const c=ic(it);return it.trays.map(t=>c.T[t.id].ok)});return all.length&&all.every(Boolean)&&b.items.some(it=>it.bags.length)?'bags':'trays'}
 function renderBatch(b){
+ PRE=isPre(b);
  const tab=tabOf(b),nT=b.items.reduce((n,it)=>n+it.trays.length,0),nB=b.items.reduce((n,it)=>n+it.bags.length,0);
  const tabs=`<div class="tabs" role="tablist" aria-label="Batch steps">
   <button role="tab" id="tab-trays" aria-selected="${tab==='trays'}" data-act="tab" data-v="trays"><b>1. Trays</b><small>${nT} tray${nT===1?'':'s'}</small></button>
   <button role="tab" id="tab-bags" aria-selected="${tab==='bags'}" data-act="tab" data-v="bags"><b>2. Bags and jars</b><small>${nB} packed</small></button></div>`;
  const foot=`<p class="hint">Everything saves as you type. There's no save button.</p>
  <div class="bfoot"><button class="pri" data-act="home">Done</button><button data-act="copySum">Copy summary</button><button data-act="copyLabels">Copy all labels</button><button class="danger" data-act="delBatch">Delete batch</button></div>`;
- const body=tab==='trays'?`<div class="btotal" id="btotal"></div>
+ const body=tab==='trays'?`${PRE&&beforeDone(b)?'<div class="stage"><div><b>In the dryer</b><p>When it finishes, come back to this batch and weigh each tray again.</p></div><button class="pri" data-act="aft">Add after weights</button></div>':''}<div class="btotal${PRE?' pre':''}" id="btotal"></div>
  ${b.items.map(trayItemHTML).join('')}
  <div class="addrow"><button data-act="addItem">+ Add another food</button></div>
  <details class="run"${b.start||b.end?' open':''}><summary>Dryer run time (optional)</summary>
   <div class="rung"><div><label class="f"><span>Started</span><input type="datetime-local" id="run-start" data-bf="start" value="${esc(b.start||'')}"></label><button class="sm" data-act="now" data-v="start">Now</button></div>
   <div><label class="f"><span>Finished</span><input type="datetime-local" id="run-end" data-bf="end" value="${esc(b.end||'')}"></label><button class="sm" data-act="now" data-v="end">Now</button></div></div>
   <p class="small" id="runout" style="margin-top:10px"></p></details>
- <div class="nextrow"><button class="pri big" data-act="tab" data-v="bags">Next: bags and jars →</button></div>
+ <div class="nextrow">${PRE?`<button class="pri big" data-act="home">Done for now</button>${beforeDone(b)?'':'<button class="link alt" data-act="aft">Weighing after drying too? Add after weights now</button>'}`:'<button class="pri big" data-act="tab" data-v="bags">Next: bags and jars →</button>'}</div>
  <label class="f"><span>Notes</span><textarea id="bnotes" data-bf="notes" rows="3" placeholder="Dryer settings, how it turned out">${esc(b.notes)}</textarea></label>`
  :`<section class="tsum" aria-label="From your trays"><div class="shead"><h3>From your trays</h3><button class="link" data-act="tab" data-v="trays">Edit trays</button></div>
   <div class="tsg"><span class="th">Food</span><span class="th">Dry food</span><span class="th">Water removed</span><span class="th">Water per 1 ${UL[un()]} food</span>
@@ -744,15 +756,17 @@ function refreshRun(b){const el=$('#runout');if(!el)return;const m=runMin(b);let
  el.innerHTML=t}
 function refreshTotal(b){
  const el=$('#btotal');if(!el)return;let W=0,D=0,n=0,bags=0;
+ if(PRE){let F=0,k=0;b.items.forEach(it=>it.trays.forEach(t=>{const tb=tares(t.lidA===null?{...t,lidA:!!t.lidB}:t).tb;if(t.before!=null){k++;if(tb!=null&&t.before>tb)F+=t.before-tb}}));
+  el.innerHTML=`<div><span>Trays weighed in</span><strong>${k}</strong></div><div><span>Fresh food going in</span><strong>${F>0?esc(w(F)):'–'}</strong></div>`;return}
  b.items.forEach(it=>{const c=ic(it);W+=c.W;D+=c.D;n+=c.n;bags+=it.bags.length});
  el.innerHTML=`<div><span>Trays weighed</span><strong>${n}</strong></div><div><span>Total water removed</span><strong class="wtr">${W>0?esc(w(W)):'–'}</strong>${W>0?'<small>'+esc(cups(W))+'</small>':''}</div><div><span>Total dry food</span><strong>${D>0?esc(w(D)):'–'}</strong></div><div><span>Bags</span><strong>${bags}</strong></div>`;
 }
 function set(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html}
 function refreshItem(it){
  const c=ic(it);
- it.trays.forEach(t=>{const x=c.T[t.id],k=tares(t);
+ it.trays.forEach(t=>{const x=c.T[t.id],k=tares(t.lidA===null?{...t,lidA:!!t.lidB}:t);
   const ask='<b class="askt">Was the lid on when you weighed?</b>';
-  set(`e-${t.id}-b`,t.lidB===null?ask:k.tb!=null?'Takes off '+esc(w(k.tb))+' of tray':'');set(`e-${t.id}-a`,t.lidA===null?ask:k.ta!=null?'Takes off '+esc(w(k.ta))+' of tray':'');
+  set(`e-${t.id}-b`,t.lidB===null?ask:k.tb!=null?'Takes off '+esc(w(k.tb))+' of tray':PRE&&t.before!=null?(!t.kind||t.kind==='custom'?'<span class="err">Enter the empty tray weight too.</span>':'<span class="err">This tray has no saved empty weight '+(t.lidB?'with its lid':'without a lid')+'.</span> <button class="link" data-act="gear" style="min-height:0;padding:0;font-size:inherit">Open My equipment</button>'):'');set(`e-${t.id}-a`,t.lidA===null?ask:k.ta!=null?'Takes off '+esc(w(k.ta))+' of tray':'');
   if(x.ok){set(`o-${t.id}-w`,`<span class="w">${esc(w(x.water))}</span><small>${esc(cups(x.water))}</small>`);set(`o-${t.id}-d`,`<span>${esc(w(x.dry))}</span><small>${Math.round(x.pct*100)}% was water</small>`)}
   if(t.check!=null&&t.after!=null){const diff=t.after-t.check,tol=dtol(x.dry);
    set('dc-'+t.id,diff>tol?`<div class="msg warn">It lost ${esc(w(diff))} more, so it wasn't fully dry. Give it more dry time, then weigh again. <button class="link" data-act="useChk" data-t="${t.id}">Use ${esc(w(t.check))} as the after weight</button></div>`
@@ -770,7 +784,7 @@ function refreshItem(it){
   if(x.ok){set(`o-${g.id}-c`,esc(cups(x.water)));set(`o-${g.id}-m`,esc(wsub(x.water))+'<br>for '+esc(w(x.dry))+' of food'+chg+prov)}
   else{set(`o-${g.id}-c`,'–');set(`o-${g.id}-m`,x.neg?'That is less than the empty container weighs.':x.dry>0?'Finish the tray weights on the Trays tab':'Enter the weight above')}
  });
- it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry${t.check!=null&&Math.abs(t.after-t.check)<=dtol(x.dry)?' · dry ✓':''}`:'<span class="err">Not finished, tap to open</span>')});
+ it.trays.forEach((t,i)=>{const x=c.T[t.id];set(`m-${t.id}`,PRE?(t.before!=null?esc(w(t.before))+' before drying':'<span class="err">No weight yet, tap to open</span>'):x.ok?`${esc(w(t.before))} → ${esc(w(t.after))} · <span class="w">${esc(w(x.water))} water</span> · ${esc(w(x.dry))} dry${t.check!=null&&Math.abs(t.after-t.check)<=dtol(x.dry)?' · dry ✓':''}`:'<span class="err">Not finished, tap to open</span>')});
  it.bags.forEach(g=>{const x=c.B[g.id],st=bagStor(g);set(`m-${g.id}`,x.ok?`${st?esc(st.name)+' · ':''}${esc(w(x.dry))} food · <span class="w">add ${esc(cups(x.water))}</span>${g.used?' · used':''}`:'<span class="err">Not finished, tap to open</span>')});
  const bad=it.trays.map((t,i)=>c.T[t.id].ok?0:i+1).filter(Boolean);
  set('ts-'+it.id,`<b>${esc(it.name||'Unnamed food')}</b><span>${c.D?esc(w(c.D)):'–'}<small>${c.n} of ${it.trays.length} tray${it.trays.length===1?'':'s'}</small></span><span class="w">${c.W?esc(w(c.W)):'–'}${c.W?'<small>'+esc(cups(c.W))+'</small>':''}</span><span>${c.ratio!=null?num(c.ratio,1)+' '+UL[un()]:'–'}</span>${bad.length?`<em class="err">Tray ${bad.join(', ')} not finished. <button class="link" data-act="tab" data-v="trays">Go to trays</button></em>`:''}`);
@@ -779,6 +793,7 @@ function refreshItem(it){
  set(`o-${it.id}-pc`,c.ratio!=null&&it.calc>0?'Add '+esc(cups(it.calc*c.ratio))+' <span class="small">('+esc(wsub(it.calc*c.ratio))+')</span>':'');
 }
 function sumHTML(it,c){
+ if(PRE)return '';
  if(!c.n)return '<p class="hint" style="margin:0">Enter the before and after weights for a tray to see how much water came out.</p>';
  const max=Math.max(...it.trays.map(t=>c.T[t.id].ok?c.T[t.id].wet:0));
  const bars=it.trays.map((t,i)=>{const x=c.T[t.id];
@@ -1346,11 +1361,12 @@ document.addEventListener('click',e=>{
  const g=it&&a.dataset.g?it.bags.find(x=>x.id===a.dataset.g):null;let fx=null;
  switch(act){
   case 'now':b[a.dataset.v]=nowLocal();break;
+  case 'aft':{b.aft=true;TAB[b.id]='trays';b.items.forEach(x=>x.trays.forEach(t=>t.c=false));const t=b.items[0]?.trays[0];if(t)fx=`t-${t.id}-after`;break}
   case 'chk':{const t=it.trays.find(x=>x.id===a.dataset.t);t.chkOpen=true;fx=`t-${t.id}-check`;break}
   case 'useChk':{const t=it.trays.find(x=>x.id===a.dataset.t);if(t.check!=null){t.after=t.check;t.check=null}fx=`t-${t.id}-check`;break}
   case 'addItem':{const ni=newItem();b.items.push(ni);fx=`i-${ni.id}-name`;break}
   case 'delItem':snap();b.items=b.items.filter(x=>x!==it);toast('Food removed',true);fx='toast-u';break;
-  case 'addTray':{const t=newTray();const last=it.trays[it.trays.length-1];if(last){if(last.tare!=null)t.tare=last.tare;t.kind=last.kind||'custom';t.lidB=!!last.lidB;t.lidA=!!last.lidA}{const c=ic(it);it.trays.forEach(x=>{if(c.T[x.id].ok)x.c=true})}it.trays.push(t);fx=`t-${t.id}-before`;break}
+  case 'addTray':{const t=newTray();const last=it.trays[it.trays.length-1];if(last){if(last.tare!=null)t.tare=last.tare;t.kind=last.kind||'custom';t.lidB=!!last.lidB;t.lidA=!!last.lidA}{const c=ic(it);it.trays.forEach(x=>{if(c.T[x.id].ok||(PRE&&x.before!=null&&x.lidB!=null))x.c=true})}it.trays.push(t);fx=`t-${t.id}-before`;break}
   case 'delTray':snap();it.trays=it.trays.filter(x=>x.id!==a.dataset.t);it.bags.forEach(x=>{if(x.parts)delete x.parts[a.dataset.t]});toast('Tray removed',true);fx='toast-u';break;
   case 'addBag':{const prev=it.bags[it.bags.length-1];const nb=newBag(it.bags.length+1);if(prev){nb.storage=prev.storage??prev.size??'';nb.incl=prev.incl!==false}{const c=ic(it);it.bags.forEach(x=>{if(c.B[x.id].ok)x.c=true})}it.bags.push(nb);fx=`g-${nb.id}-grams`;break}
   case 'delBag':snap();it.bags=it.bags.filter(x=>x!==g);toast('Bag removed',true);fx='toast-u';break;
