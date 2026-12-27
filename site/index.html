@@ -147,6 +147,7 @@ main{padding-top:24px;padding-bottom:60px}
 .out output{display:flex;flex-direction:column;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;line-height:1.25}
 .out output small{font-weight:500;color:var(--mut);font-size:13px}
 .out .w{color:var(--wat)}
+#sync.err{color:var(--warn);font-weight:600}
 .out .err{color:var(--warn);font-size:14px;font-weight:600}
 @media(max-width:820px){.tgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tk{grid-column:1/-1}.tres{grid-column:1/-1;grid-template-columns:1fr 1fr}}
 .echo{display:block;font-size:13px;color:var(--mut);margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.35}
@@ -480,15 +481,22 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fdate=s=>{if(!s)return 'No date';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 
 let S={batches:[],del:[],unit:'g',tare:null,q:''};
-function loadLocal(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.batches))S={...S,...j}}catch(e){}}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let lastRaw=null,saveBad=false;
+function loadLocal(){try{const raw=localStorage.getItem(KEY),j=JSON.parse(raw);if(j&&Array.isArray(j.batches)){S={...S,...j};lastRaw=raw;S.batches.forEach(netBags)}}catch(e){}}
+function saveLocal(){const raw=JSON.stringify(S);try{localStorage.setItem(KEY,raw);lastRaw=raw;if(saveBad){saveBad=false;setSync(col?'cloud':'device')}}catch(e){if(!saveBad){saveBad=true;setSync('full')}}}
+// the app may be open in two tabs: pick up what the other one saved, so neither overwrites the other
+function pull(){if(saveBad)return;let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+ if(!raw||raw===lastRaw)return;const u=S.unit;loadLocal();if(S.unit!==u){$('#unit').value=S.unit;document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit])}softRender()}
 
 /* ---------- numbers ---------- */
 const un=()=>S.unit;
 const num=(v,d)=>v.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:0});
 function w(g){if(g==null||!isFinite(g))return '–';const x=g/U[un()];const d=un()==='g'?(Math.abs(x)<100?1:0):2;return num(x,d)+' '+UL[un()]}
 function inVal(g){if(g==null||!isFinite(g))return '';const x=g/U[un()];return String(+x.toFixed(un()==='g'?1:un()==='oz'?2:3))}
-function parse(s){s=String(s).trim().replace(',','.');if(s==='')return null;const n=parseFloat(s);return isFinite(n)&&n>=0?n*U[un()]:null}
+// "1,234" is a thousand (except in pounds, where it can only be a decimal comma); "12,5" is a decimal; "2 lb" uses its own unit
+function parse(s){s=String(s).toLowerCase().replace(/\s+/g,'');let u=un();const m=s.match(/(g|oz|lb)s?$/);if(m){u=m[1];s=s.slice(0,m.index)}
+ if(/^[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(s)&&(u!=='lb'||/[.]|,.*,/.test(s)))s=s.replace(/,/g,'');else s=s.replace(',','.');
+ return /^(\d+\.?\d*|\.\d+)$/.test(s)?parseFloat(s)*U[u]:null}
 // grams of water -> kitchen measures (US cups/tbsp/tsp, nearest ½ tsp)
 function cups(ml){
  if(ml==null||!isFinite(ml)||ml<=0)return '–';
@@ -522,6 +530,8 @@ function tares(t){
  if((t.lidB||t.lidA)&&t.tareLid==null)return {err:'Enter the empty tray weight with lid'};
  return {tb:t.lidB?t.tareLid:e,ta:t.lidA?t.tareLid:e};
 }
+// empty weight for just the before weighing, whatever the after lid says
+const tareB=t=>t.lidB==null?null:tares({...t,lidA:t.lidB}).tb??null,tareA=t=>t.lidA==null?null:tares({...t,lidB:t.lidA}).ta??null;
 function tc(t){
  const r={ok:false},b=t.before,a=t.after;
  if(b==null||a==null)return r;
@@ -536,13 +546,16 @@ function tc(t){
 // container saved weight, if the scale reading includes it
 const bagStor=b=>storP(b.storage??b.size);
 function bagCW(b){const s=bagStor(b);return b.incl&&s&&s.weight!=null?s.weight:0}
+const netBag=g=>{const s=bagStor(g);if(s&&s.weight==null&&g.grams!=null)g.incl=false};
+const netBags=b=>b.items?.forEach(it=>it.bags?.forEach(netBag));
 const bagFood=b=>b.grams==null?0:b.grams-bagCW(b);
 function ic(it){
  const T={};let W=0,D=0,n=0;
  it.trays.forEach(t=>{const c=tc(t);T[t.id]=c;if(c.ok){W+=c.water;D+=c.dry;n++}});
- const ratio=D>0?W/D:null,used={},B={};let packed=0,sD=0,sW=0;
+ const ratio=D>0?W/D:null,used={},B={};let packed=0,sD=0,sW=0;const pull={};
  // food taken by specific-tray bags leaves a pool whose ratio mixed bags use
- it.bags.forEach(b=>{if(b.mode==='split')for(const t of it.trays){const g=b.parts?.[t.id],c=T[t.id];if(g&&c.ok){sD+=g;sW+=g*c.ratio}}});
+ it.bags.forEach(b=>{if(b.mode==='split')for(const t of it.trays){const g=b.parts?.[t.id],c=T[t.id];if(g&&c.ok){pull[t.id]=(pull[t.id]||0)+g}}});
+ for(const t of it.trays){const c=T[t.id];if(pull[t.id]){const g=Math.min(pull[t.id],c.dry);sD+=g;sW+=g*c.ratio}}
  const mixR=D-sD>0.5?(W-sW)/(D-sD):ratio;
  it.bags.forEach(b=>{
   let dry=0,wat=0,ok=true;
@@ -554,10 +567,14 @@ function ic(it){
  return {T,W,D,n,ratio,used,packed,left:D-packed,B,pct:(W+D)>0?W/(W+D):null};
 }
 
-// longest food word found in the typed name wins ("pineapple" beats "apple")
-function guessFood(name){const n=name.toLowerCase();let best=null,bl=0;
- for(const f of FOODS){const toks=[f[0].replace(/s$/,''),...f[1].toLowerCase().split(',')[0].split(' or ')];
-  for(const t of toks)if(t.length>2&&n.includes(t)&&t.length>bl){best=f;bl=t.length}}
+// match whole words, singular or plural ("peach" is not "pea"); the longest food name wins, but a soup or stew is a soup or stew
+const stem=x=>x.replace(/ies$/,'y').replace(/oes$/,'o').replace(/(ch|sh|ss|x)es$/,'$1').replace(/([^s])s$/,'$1');
+const words=x=>' '+x.toLowerCase().split(/[^a-z]+/).filter(Boolean).map(stem).join(' ')+' ';
+const BAKED=/ (bread|muffin|pancake|waffle|cake|pie|cookie|pudding|jerky|casserole|pizza|powder|candy|pepper) /;
+function guessFood(name){const n=words(name);if(BAKED.test(n))return null;
+ if(/ (chili|stew) /.test(n))return FM.chili;if(/ (soup|broth) /.test(n))return FM.soup;
+ let best=null,bl=0;
+ for(const f of FOODS)for(const t of [f[1].split(',')[0],f[1].replace(/^(sweet|green|ground|cheddar) /i,'')])if((f[0]!=='greenbeans'||/green/i.test(t))){const k=words(t.split(',')[0]);if(n.includes(k)&&k.length>bl){best=f;bl=k.length}}
  return best}
 /* ---------- model helpers ---------- */
 const cur=()=>{const h=location.hash.slice(1);return h.startsWith('b-')?S.batches.find(b=>b.id===h.slice(2)):null};
@@ -602,7 +619,7 @@ function cards(){
  return rows.map(b=>{const s=bstats(b);const foods=b.items.map(i=>i.name||'Unnamed food').join(', ');
   return `<button class="bcard" data-act="open" data-b="${esc(b.id)}"><strong>${esc(b.name||b.items.map(i=>i.name).filter(Boolean).join(', ')||'Untitled batch')}</strong><span class="d">${esc(fdate(b.date))}</span>
   <div class="foods">${esc(foods)}</div>
-  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':!anyAfter(b)&&b.items.some(it=>it.trays.some(t=>t.before!=null))?'<b>In the dryer</b> · add after weights':'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span>${runMin(b)>0?`<span>${hm(runMin(b))} run</span>`:''}</div></button>`}).join('');
+  <div class="st"><span>${s.n} tray${s.n===1?'':'s'}</span><span>${s.W>0?'<b>'+esc(cups(s.W))+'</b> water removed':!anyAfter(b)&&b.items.some(it=>it.trays.some(t=>t.before!=null))?(beforeDone(b)?'<b>In the dryer</b> · add after weights':'Before weights not finished'):'Not weighed yet'}</span><span>${s.bags} bag${s.bags===1?'':'s'}</span>${runMin(b)>0?`<span>${hm(runMin(b))} run</span>`:''}</div></button>`}).join('');
 }
 const TRAYART=`<svg viewBox="0 0 400 300" role="img" aria-label="A freeze dryer tray of sliced strawberries with water drops lifting off">
  <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9f1f7"/><stop offset="1" stop-color="#b9c9d6"/></linearGradient></defs>
@@ -623,7 +640,7 @@ function renderList(){
   return;
  }
  const unb=S.batches.filter(b=>!b.example&&(b.updatedAt||0)>(S.lastBackup||0));
- const nudge=unb.length?`<div class="msg warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px"><span>${unb.length===1?esc(unb[0].name||unb[0].items.map(i=>i.name).filter(Boolean).join(', ')||'A batch')+' isn\'t':unb.length+' batches aren\'t'} in a backup yet.</span><button class="pri" data-act="backup">Back up now</button></div>`:'';
+ const nudge=unb.length?`<div class="msg warn" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 16px"><span>${unb.length===1?esc(unb[0].name||unb[0].items.map(i=>i.name).filter(Boolean).join(', ')||'A batch')+' isn\'t':unb.length+' batches aren\'t'} in a backup yet.</span><button class="pri" data-act="${SITE?'backupFile':'backup'}">Back up now</button></div>`:'';
  const o=oilState();
  const oil=o&&o.show?`<div class="msg warn oil"><span>${o.due?`<b>Time to change the pump oil.</b> ${o.since} batch${o.since===1?'':'es'} since the last change.`:`<b>Time to filter the pump oil.</b> ${o.fsince} batch${o.fsince===1?'':'es'} since you last filtered it.`}</span><span class="bt2"><button class="pri" data-act="${o.due?'oilDone':'filterDone'}">${o.due?'I changed it':'I filtered it'}</button><button data-act="oilLater">Later</button></span></div>`:'';
  const pr=pantryRows(),nb=pr.filter(r=>!r.g.used).length;
@@ -637,7 +654,7 @@ function renderList(){
 let PRE=false;
 const anyAfter=b=>b.items.some(it=>it.trays.some(t=>t.after!=null));
 const isPre=b=>!b.aft&&!b.example&&!anyAfter(b);
-const beforeDone=b=>b.items.every(it=>it.trays.length&&it.trays.every(t=>t.before!=null&&t.lidB!=null));
+const beforeDone=b=>b.items.length>0&&b.items.every(it=>it.trays.length&&it.trays.every(t=>t.before!=null&&t.lidB!=null));
 function fld(id,label,g,attrs){return `<label class="f"><span>${label}</span><span class="in"><input id="${id}" aria-label="${label}" inputmode="decimal" autocomplete="off" placeholder="0" ${attrs} value="${inVal(g)}"><i>${UL[un()]}</i></span></label>`}
 function trayItemHTML(it,ix){
  const fo='<option value="">Food type (optional)</option>'+FOODS.map(f=>`<option value="${f[0]}"${it.food===f[0]?' selected':''}>${esc(f[1])}</option>`).join('');
@@ -754,7 +771,7 @@ function refreshRun(b){const el=$('#runout');if(!el)return;const m=runMin(b);let
  el.innerHTML=t}
 function refreshTotal(b){
  const el=$('#btotal');if(!el)return;let W=0,D=0,n=0,bags=0;
- if(PRE){let F=0,k=0;b.items.forEach(it=>it.trays.forEach(t=>{const tb=tares(t.lidA===null?{...t,lidA:!!t.lidB}:t).tb;if(t.before!=null){k++;if(tb!=null&&t.before>tb)F+=t.before-tb}}));
+ if(PRE){let F=0,k=0;b.items.forEach(it=>it.trays.forEach(t=>{const tb=tareB(t);if(t.before!=null){k++;if(tb!=null&&t.before>tb)F+=t.before-tb}}));
   el.innerHTML=`<div><span>Trays weighed in</span><strong>${k}</strong></div><div><span>Fresh food going in</span><strong>${F>0?esc(w(F)):'–'}</strong></div>`;return}
  b.items.forEach(it=>{const c=ic(it);W+=c.W;D+=c.D;n+=c.n;bags+=it.bags.length});
  el.innerHTML=`<div><span>Trays weighed</span><strong>${n}</strong></div><div><span>Total water removed</span><strong class="wtr">${W>0?esc(w(W)):'–'}</strong>${W>0?'<small>'+esc(cups(W))+'</small>':''}</div><div><span>Total dry food</span><strong>${D>0?esc(w(D)):'–'}</strong></div><div><span>Bags</span><strong>${bags}</strong></div>`;
@@ -762,7 +779,7 @@ function refreshTotal(b){
 function set(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html}
 function refreshItem(it){
  const c=ic(it);
- it.trays.forEach(t=>{const x=c.T[t.id],k=tares(t.lidA===null?{...t,lidA:!!t.lidB}:t);
+ it.trays.forEach(t=>{const x=c.T[t.id],k={tb:tareB(t),ta:tareA(t)};
   const ask='<b class="askt">Was the lid on when you weighed?</b>';
   set(`e-${t.id}-b`,t.lidB===null?ask:k.tb!=null?'Takes off '+esc(w(k.tb))+' of tray':PRE&&t.before!=null?(!t.kind||t.kind==='custom'?'<span class="err">Enter the empty tray weight too.</span>':'<span class="err">This tray has no saved empty weight '+(t.lidB?'with its lid':'without a lid')+'.</span> <button class="link" data-act="gear" style="min-height:0;padding:0;font-size:inherit">Open My equipment</button>'):'');set(`e-${t.id}-a`,t.lidA===null?ask:k.ta!=null?'Takes off '+esc(w(k.ta))+' of tray':'');
   if(x.ok){set(`o-${t.id}-w`,`<span class="w">${esc(w(x.water))}</span><small>${esc(cups(x.water))}</small>`);set(`o-${t.id}-d`,`<span>${esc(w(x.dry))}</span><small>${Math.round(x.pct*100)}% was water</small>`)}
@@ -1233,15 +1250,16 @@ function route(){
 }
 function render(){const y=scrollY;route();scrollTo(0,y)}
 function softRender(){const a=document.activeElement;if(a&&app.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))pending=true;else render()}
-app.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!app.contains(document.activeElement)){pending=false;render()}},50));
+app.addEventListener('focusout',()=>setTimeout(()=>{if(pending&&!app.contains(document.activeElement)){pending=false;render()}},350));
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h;scrollTo(0,0)};
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
 /* ---------- toast & undo & copy ---------- */
-let undoSnap=null,tt;
-function toast(msg,canUndo){$('#toast-t').textContent=msg;$('#toast-u').hidden=!canUndo;$('#toast').classList.add('on');clearTimeout(tt);
- const hide=()=>{if($('#toast').contains(document.activeElement))tt=setTimeout(hide,2000);else $('#toast').classList.remove('on')};tt=setTimeout(hide,canUndo?10000:3000)}
-function snap(msg){undoSnap={b:JSON.parse(JSON.stringify(S.batches)),g:JSON.parse(JSON.stringify(gear())),msg}}
+// undo reverses just the one action, so anything typed since then is kept; it ends when its button goes away
+let undoFn=null,tt;
+function toast(msg,undo){undoFn=undo||null;$('#toast-t').textContent=msg;$('#toast-u').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);
+ const hide=()=>{if($('#toast').contains(document.activeElement))tt=setTimeout(hide,2000);else{$('#toast').classList.remove('on');undoFn=null}};tt=setTimeout(hide,undo?10000:3000)}
+const inB=(bid,iid,fn)=>()=>{const b=S.batches.find(x=>x.id===bid),it=iid&&b?.items.find(x=>x.id===iid);if(b&&(it||!iid)){fn(b,it);touch(b)}};
 async function copy(text,msg){try{await navigator.clipboard.writeText(text);toast(msg||'Copied')}catch(e){$('#dlg-t').value=text;$('#dlg').showModal();$('#dlg-t').select()}}
 $('#dlg-c').addEventListener('click',()=>$('#dlg').close());
 
@@ -1266,7 +1284,7 @@ app.addEventListener('input',e=>{
  if(el.dataset.bf){b[el.dataset.bf]=el.value;touch(b);refreshRun(b);if(el.id==='bd'){const y=+String(el.value).slice(0,4);$('#bd-warn').textContent=el.value&&(y<2000||y>2100)?'Check the year.':''}return}
  if(!it)return;const f=el.dataset.f;
  if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=parse(el.value);if(f==='tare'&&t.tare!=null)S.tare=t.tare;if(f==='after')b.aft=true;if(f==='after'&&t.after!=null&&!b.ranAt)b.ranAt=Date.now()}
- else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;if(el.dataset.p){g.parts=g.parts||{};g.parts[el.dataset.p]=parse(el.value)}else if(f==='label')g.label=el.value;else g[f]=parse(el.value)}
+ else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;if(el.dataset.p){g.parts=g.parts||{};g.parts[el.dataset.p]=parse(el.value)}else if(f==='label')g.label=el.value;else{g[f]=parse(el.value);netBag(g)}}
  else if(f==='name'){it.name=el.value;if(!it.food||it.foodAuto){const m=guessFood(el.value),sel=document.getElementById(`i-${it.id}-food`);it.food=m?m[0]:'';it.foodAuto=!!m;if(sel)sel.value=it.food}}
  else if(f==='calc')it.calc=parse(el.value);
  touch(b);refreshItem(it);refreshTotal(b);
@@ -1283,14 +1301,14 @@ app.addEventListener('change',e=>{
  if(el.dataset.t){const t=it.trays.find(x=>x.id===el.dataset.t);if(!t)return;t[f]=val;
   if(f==='kind'){full=true;if(val==='custom'&&t.tare==null)t.tare=S.tare}
   if(rad)full=true;
-  if(f==='lidA')b.items.forEach(x=>x.trays.forEach(o=>{if(o.lidA==null&&o.after==null)o.lidA=val}));
+  if(f==='lidA'){delete t.lidAuto;b.items.forEach(x=>x.trays.forEach(o=>{if(o!==t&&o.after==null&&(o.lidA==null||o.lidAuto)){o.lidA=val;o.lidAuto=true}}))}
   S.lastTray={kind:t.kind,lidB:!!t.lidB,lidA:!!t.lidA}}
  else if(el.dataset.g){const g=it.bags.find(x=>x.id===el.dataset.g);if(!g)return;const old={st:g.storage??g.size,incl:g.incl};g[f]=val;
   if(f==='storage'){delete g.size;S.lastStor=val;full=true;if(/^(Bag|Jar) \d+$/.test(g.label))g.label=g.label.replace(/^(Bag|Jar)/,isJar(val)?'Jar':'Bag');
    const st=storP(old.st),oldCW=old.incl&&st&&st.weight!=null?st.weight:0,newCW=bagCW(g);
    if(g.grams!=null&&g.mode!=='split')g.grams=Math.round((g.grams-oldCW+newCW)*10)/10}
   if(f==='mode'&&val!=='split'&&g.grams==null){const sum=Object.values(g.parts||{}).reduce((a,v)=>a+(v||0),0);if(sum>0)g.grams=Math.round((sum+bagCW(g))*10)/10}
-  if(f==='mode'||f==='incl')full=true}
+  if(f==='mode'||f==='incl')full=true;netBag(g)}
  else{it[f]=val;if(f==='food')it.foodAuto=false}
  touch(b);
  if(full){render();document.getElementById(el.id)?.focus()}else{refreshItem(it);refreshTotal(b)}
@@ -1306,7 +1324,7 @@ document.addEventListener('click',e=>{
  if(act==='home')return go('');
  if(act==='guide')return go('guide');
  if(act==='open'){S.q='';const ob=S.batches.find(x=>x.id===a.dataset.b);ob?.items.forEach(it=>{const c=ic(it);it.trays.forEach(t=>{if(t.c==null&&c.T[t.id].ok)t.c=true});it.bags.forEach(g=>{if(g.c==null&&c.B[g.id].ok)g.c=true})});return go('b-'+a.dataset.b)}
- if(act==='newBatch'||act==='example'){const b=act==='example'?example():newBatch();S.batches.push(b);touch(b);go('b-'+b.id);if(act==='newBatch')setTimeout(()=>$('#bn')?.focus(),60);return}
+ if(act==='newBatch'||act==='example'){S.q='';const b=act==='example'?example():newBatch();S.batches.push(b);touch(b);go('b-'+b.id);if(act==='newBatch')setTimeout(()=>$('#bn')?.focus(),60);return}
  if(act==='gear')return go('gear');
  if(act==='pantry')return go('pantry');
  if(act==='recipes')return go('recipes');
@@ -1316,17 +1334,17 @@ document.addEventListener('click',e=>{
   if(RF.cat==='fav'){$('#rlist').innerHTML=recipeList()}else{a.setAttribute('aria-pressed',on);a.textContent=on?'★':'☆';a.setAttribute('aria-label',(on?'Remove ':'Add ')+n+(on?' from':' to')+' favorites')}
   const fc=document.querySelector('[data-act=rcat][data-v=fav]');if(fc)fc.textContent='★ Favorites'+(f.size?' ('+f.size+')':'');
   toast(on?'Added to favorites':'Removed from favorites');return}
- if(act==='rBatch'){const r=RCP.find(x=>x[0]===a.dataset.r);if(!r)return;const b=newBatch();b.items[0].name=r[2];if(FM[r[4]])b.items[0].food=r[4];b.notes='Recipe: '+r[2];
+ if(act==='rBatch'){const r=RCP.find(x=>x[0]===a.dataset.r);if(!r)return;S.q='';const b=newBatch();b.items[0].name=r[2];if(FM[r[4]])b.items[0].food=r[4];b.notes='Recipe: '+r[2];
   S.batches.push(b);touch(b);return go('b-'+b.id)}
  if(act==='oilDone'||act==='filterDone'||act==='oilLater'){gearTouch();const p=S.gear.pump=S.gear.pump||{};
   if(act==='oilLater'){p.snooze=oilState().since;return render()}
   if(act==='oilDone'){p.ids=[];p.oilAt=Date.now()}p.fids=[];p.fAt=Date.now();delete p.snooze;delete p.seen;delete p.fseen;
   toast(act==='oilDone'?'Oil change saved. Counting starts over.':'Saved. Counting starts over.');return render()}
  if(act==='used'||act==='unused'){const pb=S.batches.find(x=>x.id===a.dataset.b),pg=pb?.items.flatMap(i=>i.bags).find(x=>x.id===a.dataset.g);if(!pg)return;
-  snap();if(act==='used')pg.used=Date.now();else delete pg.used;touch(pb);toast(act==='used'?'Moved to Used':'Put back on the shelf',act==='used');return render()}
+  if(act==='used')pg.used=Date.now();else delete pg.used;touch(pb);const gid=pg.id;toast(act==='used'?'Moved to Used':'Put back on the shelf',act==='used'&&inB(pb.id,null,x=>{const q=x.items.flatMap(i=>i.bags).find(y=>y.id===gid);if(q)delete q.used}));return render()}
  if(act==='gotoRestore'){go('gear');return setTimeout(()=>{const d=$('#rsd');if(d){d.open=true;d.scrollIntoView({block:'center'});$('#rs').focus()}},80)}
  if(act==='backupFile'){const t=backupText(),name='freeze-dry-backup-'+today()+'.txt',f=new File([t],name,{type:'text/plain'});
-  const done=()=>{S.lastBackup=Date.now();saveLocal();set('lastbk',bkText());toast('Backup saved.')};
+  const done=()=>{S.lastBackup=Date.now();saveLocal();set('lastbk',bkText());if(!location.hash.slice(1))render();toast('Backup saved.')};
   if(navigator.canShare?.({files:[f]})){navigator.share({files:[f],title:'Freeze dry log backup'}).then(done,e=>{if(e?.name!=='AbortError')dl()});return}
   function dl(){const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);done()}
   dl();return}
@@ -1334,21 +1352,18 @@ document.addEventListener('click',e=>{
  if(act==='restore'){let d;try{const v=$('#rs').value;d=JSON.parse(v.slice(v.indexOf('{'),v.lastIndexOf('}')+1))}catch(e){return toast('That doesn\'t look like a backup. Paste the whole thing.')}
   if(!d||d.app!=='freeze-dry-log'||!Array.isArray(d.batches))return toast('That doesn\'t look like a backup from this app.');
   let n=0;const put=r=>{delete r._s;n++;lastEdit[r.id]=Date.now();queue(r)};
-  d.batches.forEach(r=>{if(!validB(r))return;const i=S.batches.findIndex(x=>x.id===r.id);
+  d.batches.forEach(r=>{if(!validB(r))return;if(d.gear)r.items.forEach(it=>it.bags.forEach(g=>{const s=d.gear.storage?.find?.(x=>x.id===(g.storage??g.size));if(s&&s.weight==null&&g.grams!=null)g.incl=false}));const i=S.batches.findIndex(x=>x.id===r.id);
    if(i<0){S.batches.push(r);put(r)}else if((r.updatedAt||0)>(S.batches[i].updatedAt||0)){S.batches[i]=r;put(r)}
    S.del=S.del.filter(x=>x!==r.id)});
   if(d.gear&&Array.isArray(d.gear.trays)&&Array.isArray(d.gear.storage)&&(!S.gear||(d.gear.updatedAt||0)>(S.gear.updatedAt||0))){d.gear.storage.forEach(x=>{x.cc=parseInt(x.cc,10)||null});S.gear=d.gear;gearTouch()}
   if(Array.isArray(d.favs)&&d.favs.length){S.favs=[...new Set([...(S.favs||[]),...d.favs])];S.favAt=Date.now();queuePrefs()}
-  if(d.unit&&U[d.unit])S.unit=d.unit;saveLocal();$('#rs').value='';toast(`Restored ${n} batch${n===1?'':'es'}${d.at?' from your backup of '+new Date(d.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}.`);S.lastBackup=Math.max(S.lastBackup||0,d.at||0);return setUnit(S.unit)}
- if(act==='undo'){if(!undoSnap)return;const was=new Map(S.batches.map(x=>[x.id,JSON.stringify(x)]));S.batches=undoSnap.b;const ids=new Set(S.batches.map(x=>x.id));S.del=S.del.filter(id=>!ids.has(id));
-  S.batches.forEach(x=>{if(!was.has(x.id)){delete x._s;touch(x);clearTimeout(timers[x.id]);write(x.id)}else if(was.get(x.id)!==JSON.stringify(x))touch(x)});
-  if(undoSnap.g&&JSON.stringify(undoSnap.g)!==JSON.stringify(gear())){S.gear=undoSnap.g;gearTouch()}saveLocal();
-  undoSnap=null;$('#toast').classList.remove('on');return render()}
+  if(d.unit&&U[d.unit])S.unit=d.unit;saveLocal();$('#rs').value='';toast(!n&&d.batches.length?'Everything in that backup is already here.':`Restored ${n} batch${n===1?'':'es'}${d.at?' from your backup of '+new Date(d.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):''}.`);S.lastBackup=Math.max(S.lastBackup||0,d.at||0);return setUnit(S.unit)}
+ if(act==='undo'){const fn=undoFn;if(!fn)return;undoFn=null;fn();saveLocal();$('#toast').classList.remove('on');document.activeElement?.blur?.();return render()}
  if(act==='gAddT'||act==='gAddS'){gearTouch();if(act==='gAddT')S.gear.trays.push({id:nid(),name:'Tray '+(S.gear.trays.length+1),weight:null,withLid:null});else S.gear.storage.push({id:nid(),name:'New container',weight:null,cc:null});render();
   const r=[...app.querySelectorAll(act==='gAddT'?'input[data-gt][data-f=name]':'input[data-gs][data-f=name]')].pop();r?.focus();r?.select();return}
  if(act==='gDelT'||act==='gDelS'){const id=a.dataset.id,t=act==='gDelT',n=inUse(t?'t':'s',id);
   if(n){const u=usage(t?'t':'s',id);toast(`Can't remove: used on ${n} ${t?'tray':'bag'}${n>1?'s':''} in ${u.names.join(', ')}. Rename it instead.`);return}
-  snap();gearTouch();if(t)S.gear.trays=S.gear.trays.filter(x=>x.id!==id);else S.gear.storage=S.gear.storage.filter(x=>x.id!==id);toast('Removed',true);return render()}
+  gearTouch();const k=t?'trays':'storage',ix=S.gear[k].findIndex(x=>x.id===id),o=S.gear[k][ix];if(!o)return;S.gear[k].splice(ix,1);toast('Removed',()=>{S.gear[k].splice(ix,0,o);gearTouch()});return render()}
  if(/^del(Bag|Tray|Item)$/.test(act)&&a.dataset.armed!=='1'){a.dataset.armed='1';const was=a.innerHTML,wl=a.getAttribute('aria-label');a.classList.add('armed');a.textContent='Remove?';a.setAttribute('aria-label','Tap again to remove');
   setTimeout(()=>{if(a.isConnected){a.dataset.armed='';a.classList.remove('armed');a.innerHTML=was;a.setAttribute('aria-label',wl)}},3000);return}
  if(act==='tab'){const b=cur();if(!b)return;TAB[b.id]=a.dataset.v;route();const t=$('#tab-'+a.dataset.v);t?.focus({preventScroll:true});const y=$('.tabs').getBoundingClientRect().top+scrollY-80;if(scrollY>y)scrollTo(0,y);return}
@@ -1365,22 +1380,23 @@ document.addEventListener('click',e=>{
   case 'chk':{const t=it.trays.find(x=>x.id===a.dataset.t);t.chkOpen=true;fx=`t-${t.id}-check`;break}
   case 'useChk':{const t=it.trays.find(x=>x.id===a.dataset.t);if(t.check!=null){t.after=t.check;t.check=null}fx=`t-${t.id}-check`;break}
   case 'addItem':{const ni=newItem();b.items.push(ni);fx=`i-${ni.id}-name`;break}
-  case 'delItem':snap();b.items=b.items.filter(x=>x!==it);toast('Food removed',true);fx='toast-u';break;
-  case 'addTray':{const t=newTray();const last=it.trays[it.trays.length-1];if(last){if(last.tare!=null)t.tare=last.tare;t.kind=last.kind||'custom';t.lidB=last.lidB??null;t.lidA=last.lidA??null}{const c=ic(it);it.trays.forEach(x=>{if(c.T[x.id].ok||(PRE&&x.before!=null&&x.lidB!=null))x.c=true})}it.trays.push(t);fx=`t-${t.id}-before`;break}
-  case 'delTray':snap();it.trays=it.trays.filter(x=>x.id!==a.dataset.t);it.bags.forEach(x=>{if(x.parts)delete x.parts[a.dataset.t]});toast('Tray removed',true);fx='toast-u';break;
+  case 'delItem':{const ix=b.items.indexOf(it);b.items.splice(ix,1);toast('Food removed',inB(b.id,null,x=>x.items.splice(ix,0,it)));fx='toast-u';break}
+  case 'addTray':{const t=newTray();const last=it.trays[it.trays.length-1];if(last){if(last.tare!=null)t.tare=last.tare;if(last.tareLid!=null)t.tareLid=last.tareLid;t.kind=last.kind||'custom';t.lidB=last.lidB??null;t.lidA=last.lidA??null;if(t.lidA!=null)t.lidAuto=true}{const c=ic(it);it.trays.forEach(x=>{if(c.T[x.id].ok||(PRE&&x.before!=null&&x.lidB!=null))x.c=true})}it.trays.push(t);fx=`t-${t.id}-before`;break}
+  case 'delTray':{const id=a.dataset.t,ix=it.trays.findIndex(x=>x.id===id),t=it.trays[ix],ps=it.bags.filter(x=>x.parts?.[id]!=null).map(x=>[x.id,x.parts[id]]);if(!t)return;it.trays.splice(ix,1);it.bags.forEach(x=>{if(x.parts)delete x.parts[id]});
+   toast('Tray removed',inB(b.id,it.id,(_,i)=>{i.trays.splice(ix,0,t);ps.forEach(([gid,v])=>{const q=i.bags.find(y=>y.id===gid);if(q)(q.parts=q.parts||{})[id]=v})}));fx='toast-u';break}
   case 'addBag':{const prev=it.bags[it.bags.length-1];const nb=newBag(it.bags.length+1);if(prev){nb.storage=prev.storage??prev.size??'';nb.incl=prev.incl!==false}{const c=ic(it);it.bags.forEach(x=>{if(c.B[x.id].ok)x.c=true})}it.bags.push(nb);fx=`g-${nb.id}-grams`;break}
-  case 'delBag':snap();it.bags=it.bags.filter(x=>x!==g);toast('Bag removed',true);fx='toast-u';break;
-  case 'rest':{const c=ic(it);if(!c.D){toast('Weigh the trays first');return}const v=Math.max(0,Math.max(0,bagFood(g))+c.left)+bagCW(g);g.grams=v;fx=`g-${g.id}-grams`;break}
+  case 'delBag':{const ix=it.bags.indexOf(g);it.bags.splice(ix,1);toast('Bag removed',inB(b.id,it.id,(_,i)=>i.bags.splice(ix,0,g)));fx='toast-u';break}
+  case 'rest':{const c=ic(it);if(!c.D){toast('Weigh the trays first');return}const v=Math.max(0,Math.max(0,bagFood(g))+c.left)+bagCW(g);g.grams=v;netBag(g);fx=`g-${g.id}-grams`;break}
   case 'copyLabel':{const c=ic(it);if(c.B[g.id].ok){g.copied=c.B[g.id].water;touch(b);refreshItem(it)}return copy(labelText(b,it,g,c),'Label copied')}
   case 'copyLabels':b.items.forEach(it=>{const c=ic(it);it.bags.forEach(g=>{if(c.B[g.id].ok)g.copied=c.B[g.id].water});refreshItem(it)});touch(b);return copy(allLabels(b)||'No bags yet.','All labels copied');
   case 'copySum':return copy(summary(b),'Summary copied');
-  case 'delBatch':snap();S.batches=S.batches.filter(x=>x!==b);S.del.push(b.id);saveLocal();remove(b.id);toast('Batch deleted',true);go('');return setTimeout(()=>$('#toast-u').focus(),60);
+  case 'delBatch':S.batches=S.batches.filter(x=>x!==b);S.del.push(b.id);saveLocal();remove(b.id);toast('Batch deleted',()=>{S.del=S.del.filter(x=>x!==b.id);if(S.batches.some(x=>x.id===b.id))return;delete b._s;S.batches.push(b);touch(b);clearTimeout(timers[b.id]);write(b.id)});go('');return setTimeout(()=>$('#toast-u').focus(),60);
   default:return;
  }
  touch(b);render();
  if(fx){const f=document.getElementById(fx);f?.focus();if(f&&fx!=='toast-u')f.scrollIntoView({block:'center'})}
 });
-addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undoSnap&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.preventDefault();$('#toast-u').click()}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&undoFn&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.preventDefault();$('#toast-u').click()}});
 
 /* ---------- guide ---------- */
 $('#pl-food').innerHTML='<option value="">Choose a food</option>'+FOODS.map(f=>`<option value="${f[0]}">${esc(f[1])}</option>`).join('');
@@ -1394,7 +1410,7 @@ $('#pl-food').addEventListener('change',plan);$('#pl-wet').addEventListener('inp
 
 /* ---------- sync ---------- */
 const syncEl=$('#sync');
-function setSync(s){syncEl.textContent={cloud:'Saved to your account, so your batches follow you to other devices.',device:'Saved on this device. To keep a copy, use Back up in My equipment (bottom of that page).',slow:'Still connecting to your account. Your changes are saved on this device meanwhile.',error:'Saved on this device. To keep a copy, use Back up in My equipment.'}[s]||s}
+function setSync(s){if(saveBad&&s!=='cloud')s='full';syncEl.classList.toggle('err',s==='full');syncEl.textContent={full:'Your changes are NOT being saved on this device. It may be out of space or in private browsing. Copy a backup from My equipment before you close this page.',cloud:'Saved to your account, so your batches follow you to other devices.',device:'Saved on this device. To keep a copy, use Back up in My equipment (bottom of that page).',slow:'Still connecting to your account. Your changes are saved on this device meanwhile.',error:'Saved on this device. To keep a copy, use Back up in My equipment.'}[s]||s}
 let col=null;const timers={},chain={};
 const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v);
 function validB(r){return !!r&&okId(r.id)&&Array.isArray(r.items)&&r.items.every(it=>it&&okId(it.id)&&Array.isArray(it.trays)&&Array.isArray(it.bags)
@@ -1451,6 +1467,8 @@ function start(d){
  loadLocal();
  if(!S.batches.length&&Array.isArray(d?.b))S.batches=d.b;
  $('#unit').value=S.unit;document.querySelectorAll('.ul').forEach(x=>x.textContent=UL[S.unit]);
+ addEventListener('storage',e=>{if(e.key===KEY)pull()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('pageshow',pull);addEventListener('focus',pull);
+ S.q='';
  window.claude?.hot?.snapshot?.(()=>({b:S.batches}));
  document.addEventListener('change',e=>{if(e.target.id!=='rsf'||!e.target.files[0])return;e.target.files[0].text().then(t=>{$('#rs').value=t;document.querySelector('[data-act=restore]').click();e.target.value=''})});
  if(SITE){

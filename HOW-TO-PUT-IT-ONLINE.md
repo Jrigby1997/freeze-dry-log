@@ -1,6 +1,6 @@
 # Putting Freeze dry log online
 
-The code is in the private GitHub repository **Jrigby1997/freeze-dry-log**. Connect it to a host once, and every change pushed to `main` goes live by itself.
+The code is in the public GitHub repository **Jrigby1997/freeze-dry-log**. Connect it to a host once, and every change pushed to `main` goes live by itself.
 
 ## Vercel
 1. Sign in at vercel.com with GitHub.
