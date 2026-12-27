@@ -2,6 +2,8 @@
 
 A phone-friendly freeze-drying logbook and rehydration calculator. You weigh each tray before and after drying, using saved empty tray weights with or without the lid. Then you weigh each filled mylar bag or jar, and the app tells you how much water to add back to that bag.
 
+A new batch asks only for the before weights. Come back to it when the dryer finishes and tap **Add after weights**.
+
 Everyone's data stays on their own phone, and there's no sign-in. People can back up to a file from **My equipment**.
 
 ## Files
