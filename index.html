@@ -320,6 +320,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px;padding-
 .tipjar small:empty{display:none}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:12px;display:none;align-items:center;gap:12px;font-weight:600;z-index:9;max-width:calc(100vw - 32px);box-shadow:0 8px 30px rgba(0,0,0,.25)}
 #toast.on{display:flex}
+/* the website's free host pins a badge to the bottom right corner: keep Undo and the footer clear of it */
+.site footer{padding-bottom:84px}
+@media(max-width:900px){.site #toast{bottom:76px}}
 #toast button{background:transparent;color:var(--bg);border-color:currentColor;min-height:36px}
 dialog{border:0;border-radius:16px;padding:20px;width:min(560px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
@@ -1464,6 +1467,7 @@ function start(d){
  window.claude?.hot?.snapshot?.(()=>({b:S.batches}));
  document.addEventListener('change',e=>{if(e.target.id!=='rsf'||!e.target.files[0])return;e.target.files[0].text().then(t=>{$('#rs').value=t;document.querySelector('[data-act=restore]').click();e.target.value=''})});
  if(SITE){
+  document.documentElement.classList.add('site');
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   navigator.storage?.persist?.().catch(()=>{});
  }
